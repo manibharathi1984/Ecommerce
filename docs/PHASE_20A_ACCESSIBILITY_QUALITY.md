@@ -1,6 +1,6 @@
 # Phase 20A — Accessibility and Quality Guardrails
 
-**Status:** Implemented; CI validation pending at commit time.  
+**Status:** Implemented; GitHub Actions CI run #46 passed.  
 **Scope:** Static accessibility and document-quality checks for the storefront and admin pages.
 
 ## Coverage
