@@ -21,6 +21,10 @@ declare
   v_order_number text;
   v_subtotal bigint := 0;
   v_discount bigint := 0;
+  v_promo_discount bigint := 0;
+  v_coupon_discount bigint := 0;
+  v_item_discount bigint := 0;
+  v_post_promo_subtotal bigint := 0;
   v_delivery_fee bigint := 0;
   v_total bigint := 0;
   v_cart_count integer := 0;
@@ -89,6 +93,45 @@ begin
     raise exception 'Minimum order value for this PIN code is ₹%', (v_zone.minimum_order_paise::numeric / 100)::text;
   end if;
 
+  -- Apply the best active product/category/global promotion to each cart line.
+  -- Fixed promotion values are interpreted as a per-unit INR amount stored in paise.
+  for v_item in
+    select ci.product_id,ci.quantity,p.price_paise,p.category_id
+    from public.cart_items ci
+    join public.products p on p.id=ci.product_id
+    where ci.user_id=v_user_id and p.is_active=true
+    order by p.id
+  loop
+    v_item_discount := 0;
+    select least(
+      v_item.price_paise::bigint * v_item.quantity,
+      case when pr.discount_type='percentage'
+        then floor((v_item.price_paise::bigint * v_item.quantity) * pr.discount_value / 100.0)
+        else pr.discount_value::bigint * v_item.quantity
+      end,
+      coalesce(pr.maximum_discount_paise,2147483647)
+    )
+    into v_item_discount
+    from public.promotions pr
+    where pr.is_active=true
+      and (pr.starts_at is null or pr.starts_at<=now())
+      and (pr.ends_at is null or pr.ends_at>now())
+      and v_subtotal>=pr.minimum_order_paise
+      and (pr.product_id is null or pr.product_id=v_item.product_id)
+      and (pr.category_id is null or pr.category_id=v_item.category_id)
+    order by least(
+      v_item.price_paise::bigint * v_item.quantity,
+      case when pr.discount_type='percentage'
+        then floor((v_item.price_paise::bigint * v_item.quantity) * pr.discount_value / 100.0)
+        else pr.discount_value::bigint * v_item.quantity
+      end,
+      coalesce(pr.maximum_discount_paise,2147483647)
+    ) desc
+    limit 1;
+    v_promo_discount := v_promo_discount + coalesce(v_item_discount,0);
+  end loop;
+  v_post_promo_subtotal := v_subtotal - v_promo_discount;
+
   if v_coupon_code is not null then
     select * into v_coupon
     from public.coupons
@@ -100,23 +143,24 @@ begin
     if not found then
       raise exception 'Coupon code is invalid or expired';
     end if;
-    if v_subtotal < v_coupon.minimum_order_paise then
-      raise exception 'Minimum order value for this coupon has not been reached';
+    if v_post_promo_subtotal < v_coupon.minimum_order_paise then
+      raise exception 'Minimum order value for this coupon has not been reached after promotions';
     end if;
     if v_coupon.usage_limit is not null and v_coupon.usage_count >= v_coupon.usage_limit then
       raise exception 'Coupon usage limit has been reached';
     end if;
     if v_coupon.discount_type = 'percentage' then
-      v_discount := floor(v_subtotal * v_coupon.discount_value / 100.0);
+      v_coupon_discount := floor(v_post_promo_subtotal * v_coupon.discount_value / 100.0);
     else
-      v_discount := v_coupon.discount_value;
+      v_coupon_discount := v_coupon.discount_value;
     end if;
     if v_coupon.maximum_discount_paise is not null then
-      v_discount := least(v_discount, v_coupon.maximum_discount_paise);
+      v_coupon_discount := least(v_coupon_discount, v_coupon.maximum_discount_paise);
     end if;
-    v_discount := least(v_discount, v_subtotal);
+    v_coupon_discount := least(v_coupon_discount, v_post_promo_subtotal);
   end if;
 
+  v_discount := v_promo_discount + v_coupon_discount;
   v_total := v_subtotal - v_discount + v_delivery_fee;
   if v_subtotal > 2147483647 or v_discount > 2147483647 or v_delivery_fee > 2147483647 or v_total > 2147483647 then
     raise exception 'Order total exceeds the supported limit';
