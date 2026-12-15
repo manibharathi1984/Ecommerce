@@ -183,3 +183,27 @@ grant execute on function public.admin_update_support_ticket(uuid,text,text) to 
 revoke all on function public.mark_notification_read(uuid) from public;
 revoke all on function public.mark_notification_read(uuid) from anon;
 grant execute on function public.mark_notification_read(uuid) to authenticated;
+
+-- Notify the customer when an administrator replies to their support ticket.
+create or replace function public.notify_support_reply()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare v_owner uuid; v_admin boolean;
+begin
+  select user_id into v_owner from public.support_tickets where id=new.ticket_id;
+  v_admin := public.is_admin();
+  if v_owner is not null and new.sender_id<>v_owner then
+    insert into public.notifications(user_id,title,body,notification_type)
+    values(v_owner,'Support team replied','There is a new reply on your support ticket.','support');
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists support_message_notify_customer on public.support_messages;
+create trigger support_message_notify_customer
+after insert on public.support_messages
+for each row execute function public.notify_support_reply();
