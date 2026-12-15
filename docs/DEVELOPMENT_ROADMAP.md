@@ -35,7 +35,7 @@
 | 12 | Wishlist | Per-customer wishlist persistence and session restore implemented; live validation pending credentials. |
 | 13 | Address book and Indian PIN validation | Per-customer address CRUD, default address and six-digit PIN validation implemented; live validation pending credentials. |
 | 14 | Delivery serviceability and charge rules | PIN rules, fees, minimum order and indicative ETA lookup implemented; live validation pending configuration. |
-| 15 | Secure checkout and order creation | Trusted price/stock validation and pending-payment order creation; no gateway. |
+| 15 | Secure checkout and order creation | Transactional price/stock/coupon/delivery validation and pending-payment order creation implemented; live deployment validation pending credentials. |
 | 16 | Customer order experience | Order history, details, cancellation rules and status. |
 | 17 | Admin dashboard and operations | Protected admin overview and customer/order/catalogue workflows. |
 | 18 | Inventory, pricing and promotions | Stock history, low-stock indicators, pricing, coupons and promotions. |
@@ -64,6 +64,7 @@ A phase is complete only when implementation, relevant validation, security/auth
 - **Phase 12 implementation: Ready for live validation.** Authenticated wishlist restore/merge/sync and sign-out isolation are implemented. See `docs/PHASE_12_PERSISTENT_WISHLIST.md`.
 - **Phase 13 implementation: Ready for live validation.** Authenticated address CRUD, default selection, guest import and sign-out isolation are implemented. See `docs/PHASE_13_CUSTOMER_ADDRESSES.md`.
 - **Phase 14 implementation: Ready for live validation.** Admin-managed PIN delivery zones, indicative fee/minimum-order/ETA and checkout lookup are implemented. See `docs/PHASE_14_DELIVERY_SERVICEABILITY.md`. This is not a courier API quote or booking.
+- **Phase 15 implementation: Ready for deployment and live validation.** Transactional order creation, stock deduction, coupon usage and payment-pending order records are implemented. See `docs/PHASE_15_SECURE_CHECKOUT.md`. Edge Function and SQL migration have not been deployed to a live project.
 - **Payment gateway: Not started by design.** Reserved for Phase 21.
 - **Courier API: Pending provider choice and credentials.**
 
