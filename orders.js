@@ -44,10 +44,10 @@
   if(detailButton){const order=records.find(x=>x.id===detailButton.dataset.orderDetails);if(order)detail(order);return;}
   if(event.target.closest("[data-orders-back]")){load();return;}
   const cancel=event.target.closest("[data-order-cancel]");if(cancel){
-   if(!confirm("Cancel this order? Stock will be returned to inventory."))return;
+   if(cancel.dataset.confirmCancel!=="yes"){cancel.dataset.confirmCancel="yes";cancel.textContent="Confirm cancellation";window.GreenCartToast?.("Select Confirm cancellation to continue.");return;}
    cancel.disabled=true;cancel.textContent="Cancelling…";
    const {data,error}=await client.rpc("cancel_customer_order",{p_order_id:cancel.dataset.orderCancel});
-   if(error){cancel.disabled=false;cancel.textContent="Cancel order";alert(error.message);return;}
+   if(error){cancel.disabled=false;cancel.textContent="Cancel order";cancel.dataset.confirmCancel="";window.GreenCartToast?.(error.message);return;}
    await load();
   }
  });
