@@ -25,6 +25,7 @@ declare
   v_total bigint := 0;
   v_cart_count integer := 0;
   v_valid_count integer := 0;
+  v_locked_count integer := 0;
   v_coupon_code text := nullif(upper(trim(coalesce(p_coupon_code,''))), '');
   v_item record;
   v_rows integer;
@@ -71,6 +72,7 @@ begin
     order by p.id
     for update of ci, p
   loop
+    v_locked_count := v_locked_count + 1;
     if v_item.quantity < 1 or v_item.quantity > 99 then
       raise exception 'Invalid cart quantity';
     end if;
@@ -79,6 +81,9 @@ begin
     end if;
     v_subtotal := v_subtotal + (v_item.price_paise::bigint * v_item.quantity);
   end loop;
+  if v_locked_count = 0 or v_locked_count <> v_cart_count then
+    raise exception 'Your cart changed while checkout was starting. Please retry';
+  end if;
 
   if v_subtotal < v_zone.minimum_order_paise then
     raise exception 'Minimum order value for this PIN code is ₹%', (v_zone.minimum_order_paise::numeric / 100)::text;
