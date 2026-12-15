@@ -172,3 +172,10 @@ button img,button svg,.actions img,.actions svg{width:1.15em;height:1.15em;max-w
 .toast[data-type="error"]{background:#8e3544}
 .modal{transform-origin:center}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+@media(prefers-reduced-motion:no-preference){
+  button,a,[role="button"],select,input{transition:transform 180ms cubic-bezier(.2,.75,.25,1),box-shadow 220ms ease,border-color 180ms ease,background-color 180ms ease}
+  button:active,a:active,[role="button"]:active{transform:scale(.975)}
+  input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px #a24b8320}
+  .product-link:active,.text-button:active{transform:translateY(1px)}
+}
