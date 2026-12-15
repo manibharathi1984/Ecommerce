@@ -31,9 +31,9 @@
 | 08 | Catalogue browsing and discovery | Database-backed search, filters, sorting and pagination implemented; live validation pending credentials. |
 | 09 | Customer authentication | Registration, login, logout, sessions and password recovery implemented; live validation pending credentials. |
 | 10 | Customer profile and account settings | Profile editing with ownership checks implemented; live validation pending credentials. |
-| 11 | Persistent shopping cart | Per-customer cart with current price/availability validation. |
-| 12 | Wishlist | Persistent customer wishlist. |
-| 13 | Address book and Indian PIN validation | Multiple addresses, default address and six-digit PIN validation. |
+| 11 | Persistent shopping cart | Per-customer cart persistence and session restore implemented; live validation pending credentials. |
+| 12 | Wishlist | Per-customer wishlist persistence and session restore implemented; live validation pending credentials. |
+| 13 | Address book and Indian PIN validation | Per-customer address CRUD, default address and six-digit PIN validation implemented; live validation pending credentials. |
 | 14 | Delivery serviceability and charge rules | PIN serviceability, delivery charges and estimates. |
 | 15 | Secure checkout and order creation | Trusted price/stock validation and pending-payment order creation; no gateway. |
 | 16 | Customer order experience | Order history, details, cancellation rules and status. |
@@ -60,6 +60,9 @@ A phase is complete only when implementation, relevant validation, security/auth
 - **Phase 09 implementation: Ready for live validation.** Supabase email/password sign-up, sign-in, session restoration, sign-out and password recovery are implemented. See `docs/PHASE_09_CUSTOMER_AUTH.md`. Live email/Auth tests await project credentials and Auth configuration.
 - **Phase 10 implementation: Ready for live validation.** Authenticated customers can load and update their own name and phone profile fields. See `docs/PHASE_10_CUSTOMER_PROFILE.md`. Live RLS tests await credentials.
 - **Runtime configuration approach added.** The classic-script storefront now loads Supabase JS v2 and reads the public URL/key from `supabase-config.js`; the Vite-only example remains reference material and is not loaded by the storefront.
+- **Phase 11 implementation: Ready for live validation.** Authenticated cart restore/merge/sync and sign-out isolation are implemented. See `docs/PHASE_11_PERSISTENT_CART.md`.
+- **Phase 12 implementation: Ready for live validation.** Authenticated wishlist restore/merge/sync and sign-out isolation are implemented. See `docs/PHASE_12_PERSISTENT_WISHLIST.md`.
+- **Phase 13 implementation: Ready for live validation.** Authenticated address CRUD, default selection, guest import and sign-out isolation are implemented. See `docs/PHASE_13_CUSTOMER_ADDRESSES.md`.
 - **Payment gateway: Not started by design.** Reserved for Phase 21.
 - **Courier API: Pending provider choice and credentials.**
 
