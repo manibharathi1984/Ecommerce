@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Product Management — GreenCart Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="../styles.css">
+<style>
+.admin-wrap{max-width:1100px;margin:38px auto;padding:0 5%}.admin-panel{border:1px solid #e8eee6;border-radius:16px;padding:22px;margin:18px 0}.admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.admin-grid label{display:grid;gap:6px;font-size:12px;font-weight:700}.admin-grid input,.admin-grid textarea,.admin-grid select{width:100%;padding:11px;border:1px solid #dfe8de;border-radius:9px;font:inherit}.admin-grid textarea{min-height:75px}.admin-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.admin-row{display:grid;grid-template-columns:64px 1fr auto;gap:13px;align-items:center;padding:13px 0;border-bottom:1px solid #edf1eb}.admin-row img{width:64px;height:64px;object-fit:cover;border-radius:9px;background:#f1f5ef}.admin-row small{display:block;color:#7d8b82;margin-top:4px}.admin-status{font-size:12px;color:#64766b;min-height:20px}.hidden{display:none!important}.admin-head{display:flex;justify-content:space-between;align-items:center;gap:15px}.admin-row .admin-actions button{margin:0}@media(max-width:650px){.admin-grid{grid-template-columns:1fr}.admin-row{grid-template-columns:54px 1fr}.admin-row img{width:54px;height:54px}.admin-row .admin-actions{grid-column:1/-1}}
+</style></head><body>
+<div class="topline">GreenCart · Administration <span>Protected product management</span></div>
+<main class="admin-wrap">
+<div class="admin-head"><a class="brand" href="../index.html"><span class="leaf">◆</span> GreenCart</a><a href="../index.html">View storefront →</a></div>
+<section class="admin-panel" id="loginPanel"><span class="eyebrow">ADMIN ACCESS</span><h2>Sign in</h2><p class="muted">Use an administrator account created through the trusted Supabase setup process.</p>
+<form id="loginForm" class="form-grid"><label>Email<input name="email" type="email" required autocomplete="username"></label><label>Password<input name="password" type="password" required autocomplete="current-password"></label><button class="primary">Sign in →</button></form></section>
+<section id="manager" class="hidden">
+<div class="admin-head"><div><span class="eyebrow">CATALOGUE SETTINGS</span><h1>Products</h1><p class="muted">Create, edit, price, stock and publish catalogue products.</p></div><button class="secondary" id="signOut">Sign out</button></div>
+<section class="admin-panel"><h2 id="formTitle">Add product</h2><form id="productForm" class="admin-grid">
+<input type="hidden" name="id">
+<label>Product name<input name="name" required maxlength="120"></label>
+<label>URL slug<input name="slug" required maxlength="140" pattern="[a-z0-9]+(?:-[a-z0-9]+)*"></label>
+<label>Category<select name="category_id" required></select></label>
+<label>Price (INR)<input name="price" type="number" min="0" step="0.01" required></label>
+<label>Unit / pack size<input name="unit" required maxlength="40" placeholder="e.g. 1 kg"></label>
+<label>Opening stock<input name="stock_quantity" type="number" min="0" step="1" required></label>
+<label>Image URL<input name="image_url" type="url" placeholder="https://…"></label>
+<label>Description<textarea name="description" maxlength="1200"></textarea></label>
+<div class="admin-actions"><button class="primary">Save product</button><button type="button" class="secondary hidden" id="cancelEdit">Cancel edit</button></div>
+</form></section>
+<section class="admin-panel"><h2>Products</h2><div id="productRows"></div></section></section>
+<p id="status" class="admin-status" role="status"></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../supabase-config.js"></script>
+<script>
+(() => {
+ const cfg=window.GREENCART_SUPABASE_CONFIG||{},status=document.getElementById("status"),login=document.getElementById("loginPanel"),manager=document.getElementById("manager");
+ if(!cfg.url||!cfg.publishableKey||!window.supabase?.createClient){status.textContent="Supabase is not configured. Add the Project URL and public publishable/anon key to supabase-config.js.";document.querySelector("#loginForm button").disabled=true;return;}
+ const db=window.supabase.createClient(cfg.url,cfg.publishableKey),form=document.getElementById("productForm"),rows=document.getElementById("productRows"),categorySelect=form.elements.category_id;
+ const say=t=>status.textContent=t,slugify=s=>s.toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ async function check(){
+  const {data:{session}}=await db.auth.getSession();if(!session){login.classList.remove("hidden");manager.classList.add("hidden");return;}
+  const {data:p,error}=await db.from("profiles").select("role").eq("id",session.user.id).single();
+  if(error||p?.role!=="admin"){await db.auth.signOut();login.classList.remove("hidden");manager.classList.add("hidden");say("This account does not have administrator access.");return;}
+  login.classList.add("hidden");manager.classList.remove("hidden");await loadCategories();await loadProducts();
+ }
+ async function loadCategories(){
+  const {data,error}=await db.from("categories").select("id,name").eq("is_active",true).order("sort_order");
+  if(error){say("Could not load categories: "+error.message);return;}
+  categorySelect.replaceChildren();(data||[]).forEach(c=>{const o=document.createElement("option");o.value=c.id;o.textContent=c.name;categorySelect.append(o);});
+ }
+ async function loadProducts(){
+  say("Loading products…");const {data,error}=await db.from("products").select("id,name,slug,description,image_url,price_paise,unit,stock_quantity,is_active,category_id,category:categories(name)").order("name");
+  if(error){say("Could not load products: "+error.message);return;}rows.replaceChildren();
+  (data||[]).forEach(p=>{
+   const row=document.createElement("div");row.className="admin-row";const img=document.createElement("img");
+   try{const u=new URL(p.image_url);img.src=["https:","http:"].includes(u.protocol)?u.href:"";}catch{img.src="";}
+   img.alt=p.name;const info=document.createElement("div"),name=document.createElement("b"),meta=document.createElement("small");
+   name.textContent=p.name;meta.textContent=(p.category?.name||"Uncategorised")+" · ₹"+(p.price_paise/100).toFixed(2)+" / "+p.unit+" · Stock "+p.stock_quantity+" · "+(p.is_active?"Published":"Archived");info.append(name,meta);
+   const actions=document.createElement("div");actions.className="admin-actions";
+   const edit=document.createElement("button");edit.className="secondary";edit.textContent="Edit";edit.addEventListener("click",()=>editProduct(p));
+   const toggle=document.createElement("button");toggle.className="secondary";toggle.textContent=p.is_active?"Archive":"Publish";toggle.addEventListener("click",()=>toggleProduct(p));
+   actions.append(edit,toggle);row.append(img,info,actions);rows.append(row);
+  });say((data||[]).length+" products loaded.");
+ }
+ function editProduct(p){
+  form.elements.id.value=p.id;form.elements.name.value=p.name;form.elements.slug.value=p.slug;form.elements.category_id.value=p.category_id||"";
+  form.elements.price.value=(p.price_paise/100).toFixed(2);form.elements.unit.value=p.unit;form.elements.stock_quantity.value=p.stock_quantity;
+  form.elements.image_url.value=p.image_url||"";form.elements.description.value=p.description||"";
+  document.getElementById("formTitle").textContent="Edit product";document.getElementById("cancelEdit").classList.remove("hidden");form.scrollIntoView({behavior:"smooth"});
+ }
+ function reset(){form.reset();form.elements.id.value="";document.getElementById("formTitle").textContent="Add product";document.getElementById("cancelEdit").classList.add("hidden");}
+ form.addEventListener("input",e=>{if(e.target.name==="name"&&!form.elements.id.value)form.elements.slug.value=slugify(e.target.value);});
+ form.addEventListener("submit",async e=>{
+  e.preventDefault();const price=Number(form.elements.price.value),stock=Number(form.elements.stock_quantity.value);
+  if(!Number.isFinite(price)||price<0||!Number.isSafeInteger(Math.round(price*100))||!Number.isInteger(stock)||stock<0){say("Enter a valid price and whole-number stock quantity.");return;}
+  const payload={name:form.elements.name.value.trim(),slug:form.elements.slug.value.trim(),category_id:categorySelect.value||null,
+   price_paise:Math.round(price*100),unit:form.elements.unit.value.trim(),stock_quantity:stock,
+   image_url:form.elements.image_url.value.trim()||null,description:form.elements.description.value.trim()};
+  const id=form.elements.id.value;say("Saving product…");
+  const result=id?await db.from("products").update(payload).eq("id",id):await db.from("products").insert(payload);
+  if(result.error){say("Save failed: "+result.error.message);return;}reset();await loadProducts();say("Product saved.");
+ });
+ async function toggleProduct(p){const {error}=await db.from("products").update({is_active:!p.is_active}).eq("id",p.id);if(error){say("Update failed: "+error.message);return;}await loadProducts();}
+ document.getElementById("cancelEdit").addEventListener("click",reset);
+ document.getElementById("loginForm").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target);say("Signing in…");const {error}=await db.auth.signInWithPassword({email:f.get("email"),password:f.get("password")});if(error){say("Sign-in failed: "+error.message);return;}await check();});
+ document.getElementById("signOut").addEventListener("click",async()=>{await db.auth.signOut();reset();await check();});
+ db.auth.onAuthStateChange(()=>setTimeout(check,0));check();
+})();
+</script></body></html>
