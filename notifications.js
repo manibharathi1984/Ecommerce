@@ -32,7 +32,7 @@
   const one=e.target.closest("[data-mark-notification]"),all=e.target.closest("[data-mark-all-read]");
   if(!one&&!all)return;
   const {error}=await client.rpc("mark_notification_read",{p_notification_id:one?one.dataset.markNotification:null});
-  if(error){alert(error.message);return;}await open();await refresh();
+  if(error){window.GreenCartToast?.(error.message);return;}await open();await refresh();
  });
  button.addEventListener("click",open);
  client?.auth.onAuthStateChange(()=>setTimeout(refresh,0));
