@@ -57,7 +57,6 @@
   if(error){mode="login";renderAuth();return;}
   if(session)showAccount(session.user);else{mode="login";renderAuth();}
  }
- document.getElementById("accountBtn")?.addEventListener("click",e=>{e.preventDefault();openAccount()});
  const accountButton=document.getElementById("accountBtn");
  if(accountButton)accountButton.onclick=()=>openAccount();
  client.auth.onAuthStateChange((event,session)=>{
