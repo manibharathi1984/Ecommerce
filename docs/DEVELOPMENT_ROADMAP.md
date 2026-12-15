@@ -27,7 +27,7 @@
 | 04 | Database security and role policies | Verify RLS, customer ownership, public reads and trusted admin-role assignment. |
 | 05 | Dynamic category catalogue | Runtime database categories and protected admin CRUD/reordering. Implementation committed; live validation pending credentials. |
 | 06 | Dynamic product catalogue | Runtime products and protected admin create/edit/publish/archive workflows. Implementation committed; live validation pending credentials. |
-| 07 | Product media and storage | Secure uploads, storage policies and image ordering. |
+| 07 | Product media and storage | Secure uploads and Storage policies implemented; live validation pending credentials. |
 | 08 | Catalogue browsing and discovery | Database-backed search, filters, sorting, pagination and UI states. |
 | 09 | Customer authentication | Registration, login, logout, sessions and password recovery. |
 | 10 | Customer profile and account settings | Editable customer profile with ownership checks. |
@@ -55,6 +55,7 @@ A phase is complete only when implementation, relevant validation, security/auth
 - **Phase 03/04: Repository groundwork prepared, not live-verified.** Core schema and RLS are in `0001_initial_schema.sql`; starter records are in `0002_seed_initial_catalogue.sql`. Merchandising/inventory groundwork is in `0003_merchandising_inventory.sql`. These migrations have not been applied to a live database.
 - **Phase 05 implementation: Ready for live validation.** Storefront category tiles, filter chips and dropdown now load active rows from Supabase when configured; `admin/categories.html` provides protected category CRUD/reordering/archive. See `docs/PHASE_05_DYNAMIC_CATEGORIES.md`. No live auth/RLS/browser tests were possible without project credentials.
 - **Phase 06 implementation: Ready for live validation.** Storefront products load from Supabase when configured; product IDs support database UUIDs; protected `admin/products.html` provides create/edit/publish/archive. See `docs/PHASE_06_DYNAMIC_PRODUCTS.md`. No live Auth/RLS/browser test was possible without project credentials.
+- **Phase 07 implementation: Ready for live validation.** Product image Storage bucket, public-read/admin-write policies and admin upload UI are committed. See `docs/PHASE_07_PRODUCT_MEDIA.md`. Migration 0004 has not been applied to a live project.
 - **Runtime configuration approach added.** The classic-script storefront now loads Supabase JS v2 and reads the public URL/key from `supabase-config.js`; the Vite-only example remains reference material and is not loaded by the storefront.
 - **Payment gateway: Not started by design.** Reserved for Phase 21.
 - **Courier API: Pending provider choice and credentials.**
