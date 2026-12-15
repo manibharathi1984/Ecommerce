@@ -60,6 +60,7 @@
     }
     paint(data || []);
   }
+  window.GreenCartSupabase = client;
   window.GreenCartCategories = { client, reload: load };
   load();
 })();
