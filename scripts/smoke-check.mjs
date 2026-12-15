@@ -39,11 +39,11 @@ for (const path of jsFiles) syntax(read(path), path);
 
 for (const htmlPath of ["index.html", ...adminPages]) {
   const html = htmlPath === "index.html" ? storefront : read(htmlPath);
-  for (const match of html.matchAll(/<script([^>]*)>([\\s\\S]*?)<\\/script>/gi)) {
+  for (const match of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/gi)) {
     const attrs = match[1] || "";
     const body = match[2] || "";
-    if (!/\\bsrc\\s*=/.test(attrs) && body.trim()) syntax(body, `${htmlPath} inline script`);
-    const src = attrs.match(/\\bsrc\\s*=\\s*["']([^"']+)["']/i)?.[1];
+    if (!/\bsrc\s*=/.test(attrs) && body.trim()) syntax(body, `${htmlPath} inline script`);
+    const src = attrs.match(/\bsrc\s*=\s*["']([^"']+)["']/i)?.[1];
     if (src && !/^https?:|^data:/i.test(src)) {
       const target = resolve(dirname(resolve(root, htmlPath)), src);
       check(existsSync(target), `${htmlPath} references existing local script: ${src}`);
@@ -60,8 +60,8 @@ for (const migration of [
 ]) read(`supabase/migrations/${migration}`);
 
 const config = read("supabase-config.js");
-check(!/service[_-]?role\\s*:\\s*["'][^"']{12,}/i.test(config), "No populated service-role key in browser config");
-check(/url:\\s*["']["']/.test(config) && /publishableKey:\\s*["']["']/.test(config), "Public Supabase config remains an empty template");
+check(!/service[_-]?role\s*:\s*["'][^"']{12,}/i.test(config), "No populated service-role key in browser config");
+check(/url:\s*["']["']/.test(config) && /publishableKey:\s*["']["']/.test(config), "Public Supabase config remains an empty template");
 check(!/razorpay|payu|cashfree|stripe/i.test(storefront), "No payment gateway is activated in the storefront");
 
 console.log(`GreenCart static checks: ${checked.length} passed, ${failures.length} failed.`);
