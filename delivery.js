@@ -3,7 +3,6 @@
  */
 (() => {
  const client=window.GreenCartCategories?.client;
- if(!client)return;
  const content=document.getElementById("modalContent");
  if(!content)return;
  content.addEventListener("change",event=>{
