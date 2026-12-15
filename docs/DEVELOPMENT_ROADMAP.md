@@ -36,7 +36,7 @@
 | 13 | Address book and Indian PIN validation | Per-customer address CRUD, default address and six-digit PIN validation implemented; live validation pending credentials. |
 | 14 | Delivery serviceability and charge rules | PIN rules, fees, minimum order and indicative ETA lookup implemented; live validation pending configuration. |
 | 15 | Secure checkout and order creation | Transactional price/stock/coupon/delivery validation and pending-payment order creation implemented; live deployment validation pending credentials. |
-| 16 | Customer order experience | Order history, details, cancellation rules and status. |
+| 16 | Customer order experience | Authenticated order history/details and pending-order cancellation with stock restore implemented; live validation pending credentials. |
 | 17 | Admin dashboard and operations | Protected admin overview and customer/order/catalogue workflows. |
 | 18 | Inventory, pricing and promotions | Stock history, low-stock indicators, pricing, coupons and promotions. |
 | 19 | Storefront content and third-party courier | Admin-managed banners/home sections and selected courier API integration. |
@@ -65,6 +65,7 @@ A phase is complete only when implementation, relevant validation, security/auth
 - **Phase 13 implementation: Ready for live validation.** Authenticated address CRUD, default selection, guest import and sign-out isolation are implemented. See `docs/PHASE_13_CUSTOMER_ADDRESSES.md`.
 - **Phase 14 implementation: Ready for live validation.** Admin-managed PIN delivery zones, indicative fee/minimum-order/ETA and checkout lookup are implemented. See `docs/PHASE_14_DELIVERY_SERVICEABILITY.md`. This is not a courier API quote or booking.
 - **Phase 15 implementation: Ready for deployment and live validation.** Transactional order creation, stock deduction, coupon usage and payment-pending order records are implemented. See `docs/PHASE_15_SECURE_CHECKOUT.md`. Edge Function and SQL migration have not been deployed to a live project.
+- **Phase 16 implementation: Ready for live validation.** Customer order history, details and eligible cancellation with stock/coupon restoration are implemented. See `docs/PHASE_16_CUSTOMER_ORDERS.md`. Migration 0007 has not been applied to a live database.
 - **Payment gateway: Not started by design.** Reserved for Phase 21.
 - **Courier API: Pending provider choice and credentials.**
 
