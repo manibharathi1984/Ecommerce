@@ -22,7 +22,7 @@
 <label>Price (INR)<input name="price" type="number" min="0" step="0.01" required></label>
 <label>Unit / pack size<input name="unit" required maxlength="40" placeholder="e.g. 1 kg"></label>
 <label>Opening stock<input name="stock_quantity" type="number" min="0" step="1" required></label>
-<label>Image URL<input name="image_url" type="url" placeholder="https://…"></label>
+<label>Image URL (optional remote fallback)<input name="image_url" type="url" placeholder="https://…"></label><label>Upload product image (JPG, PNG, WebP, AVIF · max 5 MB)<input name="image_file" type="file" accept="image/jpeg,image/png,image/webp,image/avif"></label>
 <label>Description<textarea name="description" maxlength="1200"></textarea></label>
 <div class="admin-actions"><button class="primary">Save product</button><button type="button" class="secondary hidden" id="cancelEdit">Cancel edit</button></div>
 </form></section>
@@ -76,9 +76,24 @@
   const payload={name:form.elements.name.value.trim(),slug:form.elements.slug.value.trim(),category_id:categorySelect.value||null,
    price_paise:Math.round(price*100),unit:form.elements.unit.value.trim(),
    image_url:form.elements.image_url.value.trim()||null,description:form.elements.description.value.trim()};
-  const id=form.elements.id.value;if(!id)payload.stock_quantity=stock;say("Saving product…");
-  const result=id?await db.from("products").update(payload).eq("id",id):await db.from("products").insert(payload);
-  if(result.error){say("Save failed: "+result.error.message);return;}reset();await loadProducts();say("Product saved.");
+  const id=form.elements.id.value;if(!id)payload.stock_quantity=stock;
+  const file=form.elements.image_file.files[0];
+  const allowed={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif"};
+  if(file&&(!allowed[file.type]||file.size>5*1024*1024)){say("Choose a JPG, PNG, WebP or AVIF image up to 5 MB.");return;}
+  say("Saving product…");
+  let productId=id;
+  if(id){const result=await db.from("products").update(payload).eq("id",id);if(result.error){say("Save failed: "+result.error.message);return;}}
+  else{const result=await db.from("products").insert(payload).select("id").single();if(result.error){say("Save failed: "+result.error.message);return;}productId=result.data.id;}
+  if(file){
+   say("Uploading product image…");
+   const path=productId+"/"+crypto.randomUUID()+"."+allowed[file.type];
+   const uploaded=await db.storage.from("product-images").upload(path,file,{contentType:file.type,upsert:false});
+   if(uploaded.error){say("Product saved, but image upload failed: "+uploaded.error.message);await loadProducts();return;}
+   const publicUrl=db.storage.from("product-images").getPublicUrl(path).data.publicUrl;
+   const savedImage=await db.from("products").update({image_url:publicUrl}).eq("id",productId);
+   if(savedImage.error){say("Image uploaded, but product image link could not be saved: "+savedImage.error.message);return;}
+  }
+  reset();await loadProducts();say("Product saved.");
  });
  async function toggleProduct(p){const {error}=await db.from("products").update({is_active:!p.is_active}).eq("id",p.id);if(error){say("Update failed: "+error.message);return;}await loadProducts();}
  document.getElementById("cancelEdit").addEventListener("click",reset);
