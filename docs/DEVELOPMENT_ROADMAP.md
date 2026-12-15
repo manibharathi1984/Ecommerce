@@ -30,7 +30,7 @@
 | 07 | Product media and storage | Secure uploads and Storage policies implemented; live validation pending credentials. |
 | 08 | Catalogue browsing and discovery | Database-backed search, filters, sorting and pagination implemented; live validation pending credentials. |
 | 09 | Customer authentication | Registration, login, logout, sessions and password recovery implemented; live validation pending credentials. |
-| 10 | Customer profile and account settings | Editable customer profile with ownership checks. |
+| 10 | Customer profile and account settings | Profile editing with ownership checks implemented; live validation pending credentials. |
 | 11 | Persistent shopping cart | Per-customer cart with current price/availability validation. |
 | 12 | Wishlist | Persistent customer wishlist. |
 | 13 | Address book and Indian PIN validation | Multiple addresses, default address and six-digit PIN validation. |
@@ -58,6 +58,7 @@ A phase is complete only when implementation, relevant validation, security/auth
 - **Phase 07 implementation: Ready for live validation.** Product image Storage bucket, public-read/admin-write policies and admin upload UI are committed. See `docs/PHASE_07_PRODUCT_MEDIA.md`. Migration 0004 has not been applied to a live project.
 - **Phase 08 implementation: Ready for live validation.** Database-backed product search, category/price filters, sorting, loading/error states and 12-item pagination are committed. See `docs/PHASE_08_CATALOGUE_DISCOVERY.md`. No live query/RLS/browser tests were possible without credentials.
 - **Phase 09 implementation: Ready for live validation.** Supabase email/password sign-up, sign-in, session restoration, sign-out and password recovery are implemented. See `docs/PHASE_09_CUSTOMER_AUTH.md`. Live email/Auth tests await project credentials and Auth configuration.
+- **Phase 10 implementation: Ready for live validation.** Authenticated customers can load and update their own name and phone profile fields. See `docs/PHASE_10_CUSTOMER_PROFILE.md`. Live RLS tests await credentials.
 - **Runtime configuration approach added.** The classic-script storefront now loads Supabase JS v2 and reads the public URL/key from `supabase-config.js`; the Vite-only example remains reference material and is not loaded by the storefront.
 - **Payment gateway: Not started by design.** Reserved for Phase 21.
 - **Courier API: Pending provider choice and credentials.**
