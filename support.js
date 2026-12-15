@@ -39,8 +39,8 @@
   if(e.target.closest("[data-support-back]")){list();return;}
  });
  modal.addEventListener("submit",async e=>{
-  if(e.target.id==="supportTicketForm"){e.preventDefault();const fd=new FormData(e.target),button=e.target.querySelector("button");button.disabled=true;const {data,error}=await client.rpc("create_support_ticket",{p_subject:String(fd.get("subject")).trim(),p_message:String(fd.get("message")).trim()});button.disabled=false;if(error){alert(error.message);return;}await list();return;}
-  if(e.target.id==="supportReplyForm"){e.preventDefault();const fd=new FormData(e.target),button=e.target.querySelector("button");button.disabled=true;const {error}=await client.rpc("add_support_message",{p_ticket_id:e.target.dataset.ticketId,p_message:String(fd.get("message")).trim()});button.disabled=false;if(error){alert(error.message);return;}await loadUser();await detail(e.target.dataset.ticketId);}
+  if(e.target.id==="supportTicketForm"){e.preventDefault();const fd=new FormData(e.target),button=e.target.querySelector("button");button.disabled=true;const {data,error}=await client.rpc("create_support_ticket",{p_subject:String(fd.get("subject")).trim(),p_message:String(fd.get("message")).trim()});button.disabled=false;if(error){window.GreenCartToast?.(error.message);return;}await list();return;}
+  if(e.target.id==="supportReplyForm"){e.preventDefault();const fd=new FormData(e.target),button=e.target.querySelector("button");button.disabled=true;const {error}=await client.rpc("add_support_message",{p_ticket_id:e.target.dataset.ticketId,p_message:String(fd.get("message")).trim()});button.disabled=false;if(error){window.GreenCartToast?.(error.message);return;}await loadUser();await detail(e.target.dataset.ticketId);}
  });
  window.GreenCartSupport={open};
  const footerLink=document.getElementById("supportLink");if(footerLink)footerLink.addEventListener("click",e=>{e.preventDefault();open();});
