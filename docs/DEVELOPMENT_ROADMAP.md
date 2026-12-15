@@ -40,7 +40,7 @@
 | 17 | Admin dashboard and operations | Protected metrics dashboard, catalogue links and validated order status workflow implemented; live validation pending credentials. |
 | 18 | Inventory, pricing and promotions | Audited stock adjustments, low-stock view, product pricing, promotion/coupon admin and checkout discounts implemented; live validation pending credentials. |
 | 19 | Storefront content and third-party courier | Admin-managed banners/home sections implemented; courier provider integration blocked pending provider selection and credentials. |
-| 20 | Notifications, support and release validation | In-app notifications, support ticket workflows, static smoke checks, CI workflow and release test plan implemented; live validation pending credentials. |
+| 20 | Notifications, support and release validation | In-app notifications, support ticket workflows, static smoke checks, accessibility quality guardrails, CI workflow and release test plan implemented; live validation pending credentials. |
 | 21 | Payment gateway (final phase) | Provider-neutral payment ledger foundation committed; gateway API/webhook integration waits for owner provider selection and sandbox credentials. |
 
 ## Execution mode and blockers
@@ -70,7 +70,8 @@ A phase is complete only when implementation, relevant validation, security/auth
 - **Phase 18 implementation: Ready for live validation.** Audited stock adjustments, promotion/coupon administration and transactional promotion/coupon discount calculation are implemented. See `docs/PHASE_18_INVENTORY_PROMOTIONS.md`. Migration 0009 and checkout migration updates have not been applied to a live database.
 - **Phase 19 content implementation: Ready for live validation.** Database-managed banners and homepage sections are implemented. See `docs/PHASE_19_STOREFRONT_COURIER.md`.
 - **Courier integration: Blocked.** Owner must select a third-party courier provider and provide its API credentials/webhook configuration before real bookings or tracking can be implemented.
-- **Phase 20 implementation: Ready for staging validation.** In-app order/support notifications, customer/admin support workflows, static smoke checks and release validation plan are committed. See `docs/PHASE_20_NOTIFICATIONS_SUPPORT_RELEASE.md`. Migration 0010 has not been applied to a live database; GitHub Actions static checks passed on run #4; duplicate CI workflow removed so only `website-ci.yml` remains.
+- **Phase 20 implementation: Ready for staging validation.** In-app order/support notifications, customer/admin support workflows, static smoke checks and release validation plan are committed. See `docs/PHASE_20_NOTIFICATIONS_SUPPORT_RELEASE.md`. Migration 0010 has not been applied to a live database; duplicate CI workflow removed so only `website-ci.yml` remains.
+- **Phase 20A quality guardrails: Implemented; CI run pending.** Added `scripts/accessibility-smoke-check.mjs` for language, viewport, title, image alt, unique IDs and safe new-tab links across the storefront and eight admin pages; wired it into the existing single CI workflow. See `docs/PHASE_20A_ACCESSIBILITY_QUALITY.md`. This is a static source check, not a full WCAG audit.
 - **Phase 21 groundwork: Complete; provider integration blocked.** Payment-attempt and webhook-event ledgers with idempotency and read-only RLS are committed in migration `0011_payment_ledger_foundation.sql`. No payment gateway is active. See `docs/PHASE_21_PAYMENT_GATEWAY.md`.
 - **Courier API: Pending provider choice and credentials.**
 
