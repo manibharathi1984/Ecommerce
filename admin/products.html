@@ -64,19 +64,19 @@
  }
  function editProduct(p){
   form.elements.id.value=p.id;form.elements.name.value=p.name;form.elements.slug.value=p.slug;form.elements.category_id.value=p.category_id||"";
-  form.elements.price.value=(p.price_paise/100).toFixed(2);form.elements.unit.value=p.unit;form.elements.stock_quantity.value=p.stock_quantity;
+  form.elements.price.value=(p.price_paise/100).toFixed(2);form.elements.unit.value=p.unit;form.elements.stock_quantity.value=p.stock_quantity;form.elements.stock_quantity.disabled=true;form.elements.stock_quantity.title="Stock adjustments will be managed through the inventory ledger in a later phase.";
   form.elements.image_url.value=p.image_url||"";form.elements.description.value=p.description||"";
   document.getElementById("formTitle").textContent="Edit product";document.getElementById("cancelEdit").classList.remove("hidden");form.scrollIntoView({behavior:"smooth"});
  }
- function reset(){form.reset();form.elements.id.value="";document.getElementById("formTitle").textContent="Add product";document.getElementById("cancelEdit").classList.add("hidden");}
+ function reset(){form.reset();form.elements.id.value="";form.elements.stock_quantity.disabled=false;form.elements.stock_quantity.title="";document.getElementById("formTitle").textContent="Add product";document.getElementById("cancelEdit").classList.add("hidden");}
  form.addEventListener("input",e=>{if(e.target.name==="name"&&!form.elements.id.value)form.elements.slug.value=slugify(e.target.value);});
  form.addEventListener("submit",async e=>{
   e.preventDefault();const price=Number(form.elements.price.value),stock=Number(form.elements.stock_quantity.value);
   if(!Number.isFinite(price)||price<0||!Number.isSafeInteger(Math.round(price*100))||!Number.isInteger(stock)||stock<0){say("Enter a valid price and whole-number stock quantity.");return;}
   const payload={name:form.elements.name.value.trim(),slug:form.elements.slug.value.trim(),category_id:categorySelect.value||null,
-   price_paise:Math.round(price*100),unit:form.elements.unit.value.trim(),stock_quantity:stock,
+   price_paise:Math.round(price*100),unit:form.elements.unit.value.trim(),
    image_url:form.elements.image_url.value.trim()||null,description:form.elements.description.value.trim()};
-  const id=form.elements.id.value;say("Saving product…");
+  const id=form.elements.id.value;if(!id)payload.stock_quantity=stock;say("Saving product…");
   const result=id?await db.from("products").update(payload).eq("id",id):await db.from("products").insert(payload);
   if(result.error){say("Save failed: "+result.error.message);return;}reset();await loadProducts();say("Product saved.");
  });
