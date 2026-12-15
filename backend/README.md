@@ -1,60 +1,52 @@
-# GreenCart — Phase 2 Backend Foundation
+# GreenCart — Backend Foundation
 
-Phase 2 starts the transition from the Phase 1 browser-only prototype to a shared, secure backend.
+GreenCart uses Supabase Auth and PostgreSQL as the shared source of truth. The browser uses only the public publishable/anon key; privileged operations belong in trusted server-side functions.
 
 ## Stack
 - Supabase Auth for customer identity and sessions
-- Supabase PostgreSQL for shared catalogue, customer data, carts, wishlists and orders
-- Row Level Security (RLS) on every application table
-- INR values stored as integer paise to avoid floating-point currency errors
+- Supabase PostgreSQL for catalogue, customer data, carts, wishlists and orders
+- Row Level Security (RLS) for customer ownership and admin authorization
+- INR values stored as integer paise
 
-## Repository status
-- Phase 1 storefront remains unchanged.
-- `supabase/migrations/0001_initial_schema.sql` defines the database schema and security policies.
-- `supabase/migrations/0002_seed_initial_catalogue.sql` seeds the five storefront categories and the twelve Phase 1 sample products.
-- `backend/supabase-client.example.js` shows the browser client configuration.
-- `.env.example` documents the public browser configuration keys.
-- No Supabase project credentials are committed.
-- Payment gateway integration is intentionally deferred to the final phase.
-- Courier API integration is not enabled until a provider account and credentials are selected.
+## Migrations
+Apply in order with the Supabase CLI after linking the GreenCart project:
 
-## Supabase setup
-1. Create a Supabase project for GreenCart.
-2. Install the Supabase CLI and authenticate:
-   ```sh
-   npm install --global supabase
-   supabase login
-   supabase link --project-ref YOUR_PROJECT_REF
-   ```
-3. Apply both migrations in order:
-   ```sh
-   supabase db push
-   ```
-   The first migration creates the schema and RLS policies. The second inserts the initial catalogue. It is safe to re-run because it upserts by stable slugs.
-4. In Supabase Authentication settings, enable email/password sign-in and configure the production site URL plus allowed redirect URLs.
-5. Copy the project URL and anon/publishable key into your deployment environment. Never put the service-role key in browser code.
-6. Create the first administrator through a trusted server-side process; do not allow customers to set their own role. The admin role is stored in the protected profile record.
+1. `supabase/migrations/0001_initial_schema.sql` — profiles, addresses, categories, products, carts, wishlists, orders, order items, triggers and base RLS.
+2. `supabase/migrations/0002_seed_initial_catalogue.sql` — five starter categories and twelve starter products. This is editable starter data, not a production hard-coded catalogue.
+3. `supabase/migrations/0003_merchandising_inventory.sql` — database-managed banners, homepage sections, promotions, coupon definitions and an append-only stock movement ledger.
+
+Commands:
+```sh
+supabase login
+supabase link --project-ref YOUR_PROJECT_REF
+supabase db push
+```
+
+No migration has yet been applied to a live Supabase project. The project URL and public publishable/anon key are still required to connect the storefront. Never put the service-role key in browser code or commit it.
 
 ## Database model
-- `profiles`: customer profile linked to `auth.users`
-- `addresses`: multiple customer delivery addresses
-- `categories`, `products`: catalogue and stock
-- `cart_items`, `wishlist_items`: customer-specific shopping state
-- `orders`, `order_items`: order records and immutable item snapshots
+- `profiles`: customer profile linked to `auth.users`; role changes are protected.
+- `addresses`: multiple customer delivery addresses with six-digit Indian PIN validation.
+- `categories`, `products`: dynamic catalogue and current stock.
+- `store_banners`, `home_sections`: admin-managed storefront content.
+- `promotions`, `coupons`: promotion definitions; coupon validation/redemption must be trusted-server-side.
+- `stock_movements`: admin-readable inventory adjustment ledger.
+- `cart_items`, `wishlist_items`: customer-specific shopping state.
+- `orders`, `order_items`: order records and immutable item snapshots.
 
-## Security notes
-- RLS restricts customer records to their owner.
-- Active products/categories are publicly readable; catalogue writes require admin access.
-- Customer-facing policies do not allow direct order creation or payment-status changes. A trusted Edge Function/API must validate prices and stock, calculate totals, check delivery availability, and create orders transactionally.
+## Security rules
+- Public users can read only active catalogue/content rows where applicable.
+- Only authorized admins can create or modify catalogue, banners, homepage sections, promotions, coupons and stock ledger entries.
+- Customer data is scoped to the authenticated owner.
+- Coupon rows are not publicly enumerable. A trusted checkout function must validate and redeem coupons.
+- A trusted checkout function must re-read current product prices and stock, validate delivery serviceability, calculate totals and create orders transactionally.
+- Do not accept client-submitted totals or stock as authoritative.
 - Do not expose a Supabase service-role key in the website.
 - The Phase 1 LocalStorage demo is not production authentication or shared storage.
 
-## Next implementation steps
-1. Provision the Supabase project and add its URL/public key to deployment settings.
-2. Add the auth UI and replace browser-only profile/address/cart/wishlist/order storage with Supabase calls.
-3. Implement a trusted checkout Edge Function with stock reservation and order creation.
-4. Add admin catalogue/order management and courier provider adapter.
-5. Run security, migration, accessibility and end-to-end tests.
+## Current integration blocker
+The current storefront is plain HTML/CSS/JavaScript and has no package manager or bundler. The example client file using `import.meta.env` is bundler-specific and must not be loaded directly by the existing classic-script page. Before wiring the browser client, use a configuration approach compatible with the existing runtime and supply the Supabase project URL plus public publishable/anon key. No credentials are committed.
 
-## Payment gateway
-Explicitly deferred until the final phase, as requested.
+## Payment and delivery
+- Payment gateway integration is intentionally deferred to Phase 21, the final phase.
+- Third-party courier integration remains pending provider selection and API credentials.
