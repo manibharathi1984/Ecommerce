@@ -39,7 +39,7 @@
 | 16 | Customer order experience | Authenticated order history/details and pending-order cancellation with stock restore implemented; live validation pending credentials. |
 | 17 | Admin dashboard and operations | Protected metrics dashboard, catalogue links and validated order status workflow implemented; live validation pending credentials. |
 | 18 | Inventory, pricing and promotions | Audited stock adjustments, low-stock view, product pricing, promotion/coupon admin and checkout discounts implemented; live validation pending credentials. |
-| 19 | Storefront content and third-party courier | Admin-managed banners/home sections and selected courier API integration. |
+| 19 | Storefront content and third-party courier | Admin-managed banners/home sections implemented; courier provider integration blocked pending provider selection and credentials. |
 | 20 | Notifications, support and release validation | Notifications/support plus security, accessibility, performance and end-to-end checks. |
 | 21 | Payment gateway (final phase) | Integrate the approved India-supported gateway and validate webhooks, refunds and reconciliation. |
 
@@ -68,6 +68,8 @@ A phase is complete only when implementation, relevant validation, security/auth
 - **Phase 16 implementation: Ready for live validation.** Customer order history, details and eligible cancellation with stock/coupon restoration are implemented. See `docs/PHASE_16_CUSTOMER_ORDERS.md`. Migration 0007 has not been applied to a live database.
 - **Phase 17 implementation: Ready for live validation.** Protected admin overview, recent orders and guarded order status transitions are implemented. See `docs/PHASE_17_ADMIN_DASHBOARD.md`. Migration 0008 has not been applied to a live database.
 - **Phase 18 implementation: Ready for live validation.** Audited stock adjustments, promotion/coupon administration and transactional promotion/coupon discount calculation are implemented. See `docs/PHASE_18_INVENTORY_PROMOTIONS.md`. Migration 0009 and checkout migration updates have not been applied to a live database.
+- **Phase 19 content implementation: Ready for live validation.** Database-managed banners and homepage sections are implemented. See `docs/PHASE_19_STOREFRONT_COURIER.md`.
+- **Courier integration: Blocked.** Owner must select a third-party courier provider and provide its API credentials/webhook configuration before real bookings or tracking can be implemented.
 - **Payment gateway: Not started by design.** Reserved for Phase 21.
 - **Courier API: Pending provider choice and credentials.**
 
