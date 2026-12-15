@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173f34"><title>Category Management — GreenCart Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css">
+<style>
+.admin-wrap{max-width:980px;margin:42px auto;padding:0 5%}.admin-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:25px}.admin-panel{border:1px solid #e8eee6;border-radius:16px;padding:22px;margin:18px 0}.admin-panel h2{margin-top:0}.admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.admin-grid label{display:grid;gap:6px;font-size:12px;font-weight:700}.admin-grid input,.admin-grid textarea{width:100%;padding:11px;border:1px solid #dfe8de;border-radius:9px;font:inherit}.admin-grid textarea{min-height:75px}.admin-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.admin-row{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid #edf1eb}.admin-row small{display:block;color:#7d8b82;margin-top:4px}.admin-row .admin-actions button{margin:0}.admin-status{font-size:12px;color:#64766b;min-height:20px}.hidden{display:none!important}@media(max-width:600px){.admin-grid{grid-template-columns:1fr}.admin-row{grid-template-columns:1fr auto}.admin-row .admin-actions{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div class="topline">GreenCart · Administration <span>Protected category management</span></div>
+<main class="admin-wrap">
+<div class="admin-head"><a class="brand" href="../index.html"><span class="leaf">◆</span> GreenCart</a><a href="../index.html">View storefront →</a></div>
+<section class="admin-panel" id="loginPanel">
+<span class="eyebrow">ADMIN ACCESS</span><h2>Sign in</h2><p class="muted">Use an administrator account created through the trusted Supabase setup process.</p>
+<form id="loginForm" class="form-grid"><label>Email<input name="email" type="email" required autocomplete="username"></label><label>Password<input name="password" type="password" required autocomplete="current-password"></label><button class="primary">Sign in →</button></form>
+</section>
+<section id="manager" class="hidden">
+<div class="admin-head"><div><span class="eyebrow">CATALOGUE SETTINGS</span><h1>Categories</h1><p class="muted">Create, edit, reorder and archive storefront categories.</p></div><button class="secondary" id="signOut">Sign out</button></div>
+<section class="admin-panel"><h2 id="formTitle">Add category</h2>
+<form id="categoryForm" class="admin-grid">
+<input type="hidden" name="id">
+<label>Category name<input name="name" required maxlength="60" placeholder="e.g. Bakery"></label>
+<label>URL slug<input name="slug" required maxlength="70" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" placeholder="e.g. bakery"></label>
+<label>Description<textarea name="description" maxlength="240" placeholder="Short category description"></textarea></label>
+<label>Sort order<input name="sort_order" type="number" min="0" max="9999" value="10" required></label>
+<div class="admin-actions"><button class="primary" type="submit">Save category</button><button class="secondary hidden" type="button" id="cancelEdit">Cancel edit</button></div>
+</form></section>
+<section class="admin-panel"><h2>Existing categories</h2><p class="muted">Archiving hides a category from the public storefront without deleting its products.</p><div id="categoryRows"></div></section>
+</section>
+<p id="status" class="admin-status" role="status"></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../supabase-config.js"></script>
+<script>
+(() => {
+ const cfg=window.GREENCART_SUPABASE_CONFIG||{};
+ const status=document.getElementById("status");
+ const loginPanel=document.getElementById("loginPanel");
+ const manager=document.getElementById("manager");
+ if(!cfg.url||!cfg.publishableKey||!window.supabase?.createClient){status.textContent="Supabase is not configured. Add the Project URL and public publishable/anon key to supabase-config.js.";document.querySelector("#loginForm button").disabled=true;return;}
+ const db=window.supabase.createClient(cfg.url,cfg.publishableKey);
+ const form=document.getElementById("categoryForm");
+ const rows=document.getElementById("categoryRows");
+ const setStatus=(s)=>status.textContent=s;
+ const slugify=s=>s.toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+ async function checkSession(){
+   const {data:{session}}=await db.auth.getSession();
+   if(!session){loginPanel.classList.remove("hidden");manager.classList.add("hidden");return;}
+   const {data:profile,error}=await db.from("profiles").select("role").eq("id",session.user.id).single();
+   if(error||profile?.role!=="admin"){await db.auth.signOut();loginPanel.classList.remove("hidden");manager.classList.add("hidden");setStatus("This account does not have administrator access.");return;}
+   loginPanel.classList.add("hidden");manager.classList.remove("hidden");await loadCategories();
+ }
+ async function loadCategories(){
+   setStatus("Loading categories…");
+   const {data,error}=await db.from("categories").select("*").order("sort_order").order("name");
+   if(error){setStatus("Could not load categories: "+error.message);return;}
+   rows.replaceChildren();
+   (data||[]).forEach(c=>{
+     const row=document.createElement("div");row.className="admin-row";
+     const info=document.createElement("div");const name=document.createElement("b");name.textContent=c.name;
+     const meta=document.createElement("small");meta.textContent="/"+c.slug+" · Order "+c.sort_order+" · "+(c.is_active?"Active":"Archived");
+     info.append(name,meta);
+     const edit=document.createElement("button");edit.className="secondary";edit.textContent="Edit";edit.addEventListener("click",()=>editCategory(c));
+     const toggle=document.createElement("button");toggle.className="secondary";toggle.textContent=c.is_active?"Archive":"Publish";
+     toggle.addEventListener("click",()=>toggleCategory(c));
+     const actions=document.createElement("div");actions.className="admin-actions";actions.append(edit,toggle);
+     row.append(info,actions);rows.append(row);
+   });
+   setStatus((data||[]).length+" categories loaded.");
+ }
+ function editCategory(c){
+   form.elements.id.value=c.id;form.elements.name.value=c.name;form.elements.slug.value=c.slug;
+   form.elements.description.value=c.description||"";form.elements.sort_order.value=c.sort_order;
+   document.getElementById("formTitle").textContent="Edit category";
+   document.getElementById("cancelEdit").classList.remove("hidden");
+   form.scrollIntoView({behavior:"smooth",block:"center"});
+ }
+ function resetForm(){form.reset();form.elements.id.value="";form.elements.sort_order.value=10;document.getElementById("formTitle").textContent="Add category";document.getElementById("cancelEdit").classList.add("hidden");}
+ form.addEventListener("input",e=>{if(e.target.name==="name"&&!form.elements.id.value)form.elements.slug.value=slugify(e.target.value);});
+ form.addEventListener("submit",async e=>{
+   e.preventDefault();const payload={name:form.elements.name.value.trim(),slug:form.elements.slug.value.trim(),description:form.elements.description.value.trim(),sort_order:Number(form.elements.sort_order.value)};
+   const id=form.elements.id.value;setStatus("Saving category…");
+   const result=id?await db.from("categories").update(payload).eq("id",id):await db.from("categories").insert(payload);
+   if(result.error){setStatus("Save failed: "+result.error.message);return;}
+   resetForm();setStatus("Category saved.");await loadCategories();
+ });
+ async function toggleCategory(c){
+   const {error}=await db.from("categories").update({is_active:!c.is_active}).eq("id",c.id);
+   if(error){setStatus("Update failed: "+error.message);return;}await loadCategories();
+ }
+ document.getElementById("cancelEdit").addEventListener("click",resetForm);
+ document.getElementById("loginForm").addEventListener("submit",async e=>{
+   e.preventDefault();const fd=new FormData(e.target);setStatus("Signing in…");
+   const {error}=await db.auth.signInWithPassword({email:fd.get("email"),password:fd.get("password")});
+   if(error){setStatus("Sign-in failed: "+error.message);return;}await checkSession();
+ });
+ document.getElementById("signOut").addEventListener("click",async()=>{await db.auth.signOut();resetForm();await checkSession();});
+ db.auth.onAuthStateChange(()=>{setTimeout(checkSession,0);});
+ checkSession();
+})();
+</script>
+</body></html>
