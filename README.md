@@ -34,6 +34,7 @@ Apply migrations in numeric order:
 8. `0008_admin_order_operations.sql`
 9. `0009_inventory_admin.sql`
 10. `0010_notifications_support.sql`
+11. `0011_payment_ledger_foundation.sql`
 
 Using the Supabase CLI:
 
