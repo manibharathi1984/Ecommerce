@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4f8f2"><title>GreenCart — Fresh food, better choices</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="topline">🌿 Fresh • Organic • Local <span>Free delivery on your first order</span></div>
+<header class="header">
+ <a class="brand" href="#"><span class="leaf">◆</span> GreenCart</a>
+ <nav><a href="#home">Home</a><a href="#categories">Categories</a><a href="#products">Shop</a><a href="#footer">About</a></nav>
+ <div class="actions"><button id="searchBtn" aria-label="Search">⌕</button><button id="wishlistBtn" aria-label="Wishlist">♡ <i id="wishCount">0</i></button><button id="cartBtn" aria-label="Cart">🛒 <i id="cartCount">0</i></button></div>
+</header>
+<main>
+<section class="hero" id="home">
+ <div class="hero-copy"><span class="eyebrow">FRESH FROM LOCAL FARMS</span><h1>Good Food.<br>Better <em>Choices.</em></h1><p>Fresh, organic and sustainably sourced products — delivered to your door.</p><a class="primary" href="#products">Shop Fresh <b>→</b></a><div class="hero-points"><span>✓ Farm fresh</span><span>✓ Quality checked</span><span>✓ Fast delivery</span></div></div>
+ <div class="hero-photo"><img src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1200&q=85" alt="Fresh vegetables and produce"><div class="fresh-tag">100%<br><b>FRESH</b></div></div>
+</section>
+<section class="benefits"><div>🌱 <span><b>100% Organic</b><small>Carefully selected</small></span></div><div>🚚 <span><b>Fast Delivery</b><small>At your doorstep</small></span></div><div>🥬 <span><b>Farm Fresh</b><small>Picked with care</small></span></div><div>♡ <span><b>Healthy Living</b><small>Goodness in every bite</small></span></div></section>
+<section class="section" id="categories"><div class="heading"><div><span class="eyebrow">EXPLORE THE MARKET</span><h2>Shop by category</h2></div><a href="#products">View all →</a></div><div class="category-grid">
+<button class="category" data-category="Fruits"><span>🍎</span><b>Fruits</b><small>Fresh & juicy</small></button><button class="category" data-category="Vegetables"><span>🥦</span><b>Vegetables</b><small>Farm picked</small></button><button class="category" data-category="Dairy"><span>🥛</span><b>Dairy</b><small>Daily essentials</small></button><button class="category" data-category="Pantry"><span>🥜</span><b>Pantry</b><small>Kitchen staples</small></button><button class="category" data-category="Snacks"><span>🥑</span><b>Healthy snacks</b><small>Feel-good bites</small></button></div></section>
+<section class="section products" id="products"><div class="heading"><div><span class="eyebrow">GOODNESS, GATHERED</span><h2>Popular products</h2></div><label class="sort">Sort <select id="sort"><option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></label></div><div class="filters" id="filters"><button class="active" data-filter="All">All</button><button data-filter="Fruits">Fruits</button><button data-filter="Vegetables">Vegetables</button><button data-filter="Dairy">Dairy</button><button data-filter="Pantry">Pantry</button><button data-filter="Snacks">Snacks</button></div><div class="product-grid" id="productGrid"></div></section>
+<section class="promo"><div><span class="eyebrow">A LITTLE MORE GOODNESS</span><h2>Eat well. Feel good.<br><em>Live greener.</em></h2><p>Make every meal a fresh start with produce you can trust.</p><a class="primary" href="#products">Explore fresh picks →</a></div><img src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=1000&q=85" alt="Healthy fresh food bowl"></section>
+</main>
+<footer id="footer"><a class="brand" href="#"><span class="leaf">◆</span> GreenCart</a><p>Fresh food. Better choices. A healthier everyday.</p><small>© 2026 GreenCart. Made for fresh living.</small></footer>
+<div class="shade" id="shade"></div><aside class="drawer" id="drawer"><div class="drawer-head"><h3 id="drawerTitle">Your Cart</h3><button id="closeDrawer">×</button></div><div id="drawerItems"></div><div class="drawer-bottom"><b>Subtotal <strong id="subtotal">₹0</strong></b><button class="primary" id="checkout">Continue to checkout →</button></div></aside>
+<div class="toast" id="toast"></div><script src="app.js"></script>
+</body></html>
