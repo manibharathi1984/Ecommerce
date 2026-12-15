@@ -57,7 +57,7 @@ for (const migration of [
   "0005_delivery_zones.sql","0006_secure_checkout.sql",
   "0007_customer_order_cancellation.sql","0008_admin_order_operations.sql",
   "0009_inventory_admin.sql","0010_notifications_support.sql","0011_payment_ledger_foundation.sql",
-  "0012_function_privilege_hardening.sql","0013_public_policy_hardening.sql",
+  "0012_function_privilege_hardening.sql","0013_public_policy_hardening.sql","0014_revoke_public_admin_predicate.sql",
 ]) read(`supabase/migrations/${migration}`);
 
 const config = read("supabase-config.js");
