@@ -143,3 +143,32 @@ button img,button svg,.actions img,.actions svg{width:1.15em;height:1.15em;max-w
 .product-info .tag{display:inline-flex;border-radius:30px;padding:5px 9px}
 .add{width:34px;height:34px;box-shadow:0 4px 12px #6b245528}
 @media(max-width:760px){.hero{padding-top:30px;padding-bottom:32px;gap:20px}.hero-photo{height:260px;border-radius:20px}.hero h1{letter-spacing:-1.7px}.product-grid{gap:11px}.product-card{border-radius:14px}.product-image{height:150px}}
+
+
+/* GreenCart interaction motion system — restrained, contextual and accessible */
+:root{--gc-motion-fast:160ms;--gc-motion:260ms;--gc-motion-slow:420ms}
+@media(prefers-reduced-motion:no-preference){
+  .product-card,.category,.side-menu,.drawer,.modal,.modal-backdrop,.toast,.primary,.secondary,.add,.heart,.pd-wishlist,.menu-trigger,.side-menu-links button,.qty-control button,.text-button{transition:transform var(--gc-motion) cubic-bezier(.2,.75,.25,1),box-shadow var(--gc-motion) ease,background-color var(--gc-motion) ease,border-color var(--gc-motion) ease,opacity var(--gc-motion) ease,color var(--gc-motion) ease}
+  .product-card{animation:gc-card-in .48s both}
+  .product-card:nth-child(2n){animation-delay:35ms}.product-card:nth-child(3n){animation-delay:70ms}
+  .category:hover{transform:translateY(-3px)}
+  .primary:active,.secondary:active,.add:active,.heart:active,.pd-wishlist:active,.side-menu-links button:active,.qty-control button:active{transform:scale(.95)}
+  .gc-tap-feedback{animation:gc-tap .36s ease}
+  .page-enter{animation:gc-page-in .38s cubic-bezier(.2,.75,.25,1) both}
+  .modal-backdrop.show{animation:gc-backdrop-in .24s ease both}
+  .toast-pop{animation:gc-toast-in .34s cubic-bezier(.18,.85,.25,1.25) both}
+  .heart.active{animation:gc-heart .42s cubic-bezier(.18,.85,.25,1.35)}
+}
+@keyframes gc-card-in{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+@keyframes gc-tap{0%{transform:scale(1)}45%{transform:scale(.92)}100%{transform:scale(1)}}
+@keyframes gc-page-in{from{opacity:0;transform:translateY(15px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes gc-backdrop-in{from{opacity:0}to{opacity:1}}
+@keyframes gc-toast-in{from{opacity:0;transform:translate(-50%,14px) scale(.92)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+@keyframes gc-heart{0%{transform:scale(1)}38%{transform:scale(1.28) rotate(-8deg)}70%{transform:scale(.92) rotate(5deg)}100%{transform:scale(1)}}
+.toast{display:flex;align-items:center;gap:10px}
+.toast-mark{display:grid;place-items:center;flex:0 0 25px;width:25px;height:25px;border-radius:50%;background:#ffffff25;font-weight:800}
+.toast[data-type="favorite"] .toast-mark{color:#ffd9ed}
+.toast[data-type="removed"] .toast-mark{color:#ffe3e3}
+.toast[data-type="error"]{background:#8e3544}
+.modal{transform-origin:center}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
