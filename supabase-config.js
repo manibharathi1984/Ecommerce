@@ -1,7 +1,7 @@
 // GreenCart public Supabase browser configuration.
-// Paste only the Project URL and publishable/anon key from Supabase.
-// NEVER put a service_role key in this file.
+// The publishable key is designed for browser use with RLS enabled.
+// NEVER put a Supabase secret or service_role key in this file.
 window.GREENCART_SUPABASE_CONFIG = {
-  url: "",
-  publishableKey: ""
+  url: "https://cluzpbewpfprncwvxxqo.supabase.co",
+  publishableKey: "sb_publishable_OXcIxuD7XkJ8JLurICiQ9g_jBtPNyGi"
 };
