@@ -14,6 +14,7 @@ Apply in order with the Supabase CLI after linking the GreenCart project:
 1. `supabase/migrations/0001_initial_schema.sql` — profiles, addresses, categories, products, carts, wishlists, orders, order items, triggers and base RLS.
 2. `supabase/migrations/0002_seed_initial_catalogue.sql` — five starter categories and twelve starter products. This is editable starter data, not a production hard-coded catalogue.
 3. `supabase/migrations/0003_merchandising_inventory.sql` — database-managed banners, homepage sections, promotions, coupon definitions and an append-only stock movement ledger.
+4. `supabase/migrations/0004_product_media_storage.sql` — public-read product image bucket with admin-only object writes.
 
 Commands:
 ```sh
