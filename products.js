@@ -38,7 +38,10 @@
    const {data,error,count}=await query.range(from,from+pageSize-1);
    if(error)throw error;
    total=count||0;
-   const mapped=(data||[]).map(p=>({id:p.id,name:p.name,category:p.category?.name||"Uncategorised",price:Number(p.price_paise)/100,unit:p.unit,stock:p.stock_quantity,description:p.description||"",image:p.image_url||""}));
+   let activePromotions=[];
+   const promoResult=await db.from("promotions").select("product_id,category_id,starts_at,ends_at").eq("is_active",true);
+   if(!promoResult.error)activePromotions=(promoResult.data||[]).filter(x=>(!x.starts_at||new Date(x.starts_at)<=new Date())&&(!x.ends_at||new Date(x.ends_at)>new Date()));
+   const mapped=(data||[]).map(p=>({id:p.id,name:p.name,category:p.category?.name||"Uncategorised",price:Number(p.price_paise)/100,unit:p.unit,stock:p.stock_quantity,description:p.description||"",image:p.image_url||"",hasOffer:activePromotions.some(x=>(!x.product_id&&!x.category_id)||x.product_id===p.id||x.category_id===p.category_id)}));
    window.GreenCartSetProducts(mapped);
    if(countLabel)countLabel.textContent=total+" products found";
    updatePager();
