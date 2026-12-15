@@ -2,7 +2,7 @@
 (() => {
  const client=window.GreenCartCategories?.client;
  if(!client)return;
- const safeUrl=value=>{try{const u=new URL(value,location.href);return ["https:","http:"].includes(u.protocol)?u.href:"";}catch{return "";}};
+ const safeUrl=value=>{if(typeof value!=="string"||!value.trim())return "";try{const u=new URL(value,location.href);return ["https:","http:"].includes(u.protocol)?u.href:"";}catch{return "";}};
  const sectionRoot=document.getElementById("dynamicHomeSections");
  const bannerRoot=document.getElementById("dynamicStoreBanners");
  const node=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
