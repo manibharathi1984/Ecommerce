@@ -1,0 +1,27 @@
+name: GreenCart Quality Checks
+
+on:
+  push:
+    branches:
+      - main
+      - phase-2/supabase-backend
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  static-validation:
+    name: Static project validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run JavaScript and project smoke checks
+        run: node scripts/smoke-check.mjs
