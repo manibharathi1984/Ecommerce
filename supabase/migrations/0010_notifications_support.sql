@@ -191,10 +191,9 @@ language plpgsql
 security definer
 set search_path = public
 as $$
-declare v_owner uuid; v_admin boolean;
+declare v_owner uuid;
 begin
   select user_id into v_owner from public.support_tickets where id=new.ticket_id;
-  v_admin := public.is_admin();
   if v_owner is not null and new.sender_id<>v_owner then
     insert into public.notifications(user_id,title,body,notification_type)
     values(v_owner,'Support team replied','There is a new reply on your support ticket.','support');
