@@ -10,7 +10,8 @@ Phase 2 starts the transition from the Phase 1 browser-only prototype to a share
 
 ## Repository status
 - Phase 1 storefront remains unchanged.
-- `supabase/migrations/0001_initial_schema.sql` defines the initial database.
+- `supabase/migrations/0001_initial_schema.sql` defines the database schema and security policies.
+- `supabase/migrations/0002_seed_initial_catalogue.sql` seeds the five storefront categories and the twelve Phase 1 sample products.
 - `backend/supabase-client.example.js` shows the browser client configuration.
 - `.env.example` documents the public browser configuration keys.
 - No Supabase project credentials are committed.
@@ -25,10 +26,11 @@ Phase 2 starts the transition from the Phase 1 browser-only prototype to a share
    supabase login
    supabase link --project-ref YOUR_PROJECT_REF
    ```
-3. Apply the schema:
+3. Apply both migrations in order:
    ```sh
    supabase db push
    ```
+   The first migration creates the schema and RLS policies. The second inserts the initial catalogue. It is safe to re-run because it upserts by stable slugs.
 4. In Supabase Authentication settings, enable email/password sign-in and configure the production site URL plus allowed redirect URLs.
 5. Copy the project URL and anon/publishable key into your deployment environment. Never put the service-role key in browser code.
 6. Create the first administrator through a trusted server-side process; do not allow customers to set their own role. The admin role is stored in the protected profile record.
