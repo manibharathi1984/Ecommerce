@@ -31,10 +31,10 @@ function cartView(){
  showModal('<span class="eyebrow">YOUR SHOPPING</span><h2 class="gc-page-title">Your Cart</h2>'+body,"cart");
 }
 function wishlistView(){let rows=wish.map(id=>products.find(p=>p.id===id)).filter(Boolean).map(p=>{let id=escapeHtml(p.id),name=escapeHtml(p.name),image=escapeHtml(safeImage(p.image)),unit=escapeHtml(p.unit);return '<div class="drawer-row"><img src="'+image+'" alt="'+name+'"><div><b>'+name+'</b><small>'+money(p.price)+' / '+unit+'</small><button class="text-button" data-add="'+id+'">Move to cart</button></div><button data-remove-wish="'+id+'">Remove</button></div>'}).join("");openDrawer("Your Wishlist",rows||'<div class="empty-state"><h3>Your wishlist is empty</h3><p>Save products you love here.</p></div>',false)}function showModal(html,pageKey="page"){
- const content=$("modalContent");content.innerHTML=html;$("modalBackdrop").classList.add("show");document.body.classList.add("gc-page-open");$("modalClose").textContent="← Back";
+ const content=$("modalContent");content.innerHTML=html;$("modal").classList.toggle("product-detail-modal",pageKey==="product-detail");$("modalBackdrop").classList.add("show");document.body.classList.add("gc-page-open");$("modalClose").textContent="← Back";
  const url=new URL(window.location.href);url.hash="page/"+encodeURIComponent(pageKey);history.pushState({gcPage:true,html:content.innerHTML,pageKey}, "", url);
 }
-function hidePage(){$("modalBackdrop").classList.remove("show");document.body.classList.remove("gc-page-open");$("modalContent").innerHTML="";if(location.hash.startsWith("#page/"))history.replaceState({}, "",location.pathname+location.search);}
+function hidePage(){$("modalBackdrop").classList.remove("show");$("modal").classList.remove("product-detail-modal");document.body.classList.remove("gc-page-open");$("modalContent").innerHTML="";if(location.hash.startsWith("#page/"))history.replaceState({}, "",location.pathname+location.search);}
 function closeModal(){hidePage();}
 window.addEventListener("popstate",e=>{if(e.state?.gcPage){$("modalContent").innerHTML=e.state.html;$("modalBackdrop").classList.add("show");document.body.classList.add("gc-page-open");$("modalClose").textContent="← Back";if(e.state.pageKey==="account")window.GreenCartAuth?.open?.();}else hidePage();});
 function productDetail(id){
