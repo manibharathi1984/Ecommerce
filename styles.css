@@ -74,3 +74,25 @@ button img,button svg,.actions img,.actions svg{width:1.15em;height:1.15em;max-w
 
 /* Start the storefront directly with the GreenCart logo/header. */
 .header{top:0}
+
+/* GreenCart Version 2 — premium product detail experience */
+.menu-section-label{padding:13px 11px 5px;color:#a28b9c;font-size:9px;font-weight:800;letter-spacing:1.6px}
+.pd-breadcrumb{font-size:11px;color:#9a8995;margin:0 0 22px}
+.pd-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(320px,.9fr);gap:42px;align-items:start}
+.pd-gallery{min-width:0}.pd-main-image{height:470px;background:linear-gradient(145deg,#fbf4f9,#f5eaf2);border:1px solid #f0e5ed;border-radius:22px;overflow:hidden;display:grid;place-items:center;padding:18px}
+.pd-main-image img{width:100%;height:100%;object-fit:contain;border-radius:14px}
+.pd-buy-panel{padding:8px 0;min-width:0}.pd-buy-panel h1{font-size:clamp(27px,3vw,38px);line-height:1.15;letter-spacing:-1px;margin:13px 0}
+.pd-rating{display:flex;align-items:center;gap:9px;flex-wrap:wrap;font-size:11px;color:#8a7986;margin:14px 0 20px}
+.pd-stars{font-size:17px;letter-spacing:2px;color:#d6a44b}.pd-rating b{color:#6b2455}.pd-price{font-size:32px;font-weight:800;letter-spacing:-1px;color:#342031;margin:12px 0}.pd-price small{font-size:12px;font-weight:500;color:#8a7986;letter-spacing:0}
+.pd-offer{display:inline-flex;padding:8px 12px;background:#fff4e4;color:#9a671e;border-radius:8px;font-size:11px;font-weight:700;margin:4px 0 10px}
+.pd-stock{font-size:12px;font-weight:700;margin:12px 0}.pd-stock.in{color:#278354}.pd-stock.out{color:#b94e58}.pd-description{font-size:13px;line-height:1.8;color:#786b77}
+.pd-actions{display:flex;gap:12px;align-items:center;margin:22px 0}.pd-actions .primary{margin:0;flex:1;justify-content:space-between;padding:16px 22px;border-radius:12px}.pd-actions .primary:disabled{opacity:.45;cursor:not-allowed}
+.pd-wishlist{width:50px;height:50px;border:1px solid #eadce7;background:#fff;border-radius:12px;color:#8e4777;font-size:25px;cursor:pointer}
+.pd-service{padding:16px 17px;border:1px solid #eee3eb;border-radius:13px;background:#fdf9fc}.pd-service b{font-size:12px}.pd-service p{font-size:11px;color:#786b77;margin:7px 0}.pd-service small{font-size:10px;color:#a08d9b;line-height:1.5}
+.pd-trust{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:17px}.pd-trust>div{display:grid;gap:5px;padding:12px 9px;background:#fbf4f9;border-radius:10px;color:#873b70;font-size:16px}.pd-trust b{font-size:10px;color:#493344}.pd-trust small{font-size:9px;color:#938493;line-height:1.4}
+.pd-details-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:34px 0}.pd-detail-card{padding:23px;border:1px solid #f0e5ed;border-radius:15px}.pd-detail-card h2,.pd-review-section h2{font-size:18px;margin:0 0 14px}.pd-detail-card p{font-size:12px;line-height:1.8;color:#786b77}.pd-detail-card dl{margin:0}.pd-detail-card dl div{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid #f3edf2;font-size:11px}.pd-detail-card dt{color:#928392}.pd-detail-card dd{margin:0;text-align:right;font-weight:700;color:#493344}
+.pd-review-section{padding:25px;border:1px solid #f0e5ed;border-radius:15px;margin:25px 0}.pd-review-section>p{font-size:12px}.pd-review-empty{display:grid;gap:6px;padding:18px;background:#fbf6fa;border-radius:12px;margin-top:15px}.pd-review-empty strong{font-size:22px;letter-spacing:3px;color:#d6a44b}.pd-review-empty b{font-size:12px}.pd-review-empty small{font-size:10px;color:#988a96}
+.pd-related{margin:35px 0}.pd-product-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.pd-product-grid .product-image{height:160px}
+@media(max-width:760px){.pd-layout{grid-template-columns:1fr;gap:20px}.pd-main-image{height:300px}.pd-buy-panel h1{font-size:27px}.pd-details-grid{grid-template-columns:1fr;gap:12px;margin:20px 0}.pd-trust{gap:6px}.pd-trust>div{padding:10px 7px}.pd-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pd-product-grid .product-image{height:135px}.pd-review-section{padding:17px}}
+@media(min-width:761px) and (max-width:1024px){.pd-layout{gap:24px}.pd-main-image{height:380px}.pd-product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
