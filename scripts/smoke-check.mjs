@@ -56,7 +56,7 @@ for (const migration of [
   "0003_merchandising_inventory.sql","0004_product_media_storage.sql",
   "0005_delivery_zones.sql","0006_secure_checkout.sql",
   "0007_customer_order_cancellation.sql","0008_admin_order_operations.sql",
-  "0009_inventory_admin.sql","0010_notifications_support.sql",
+  "0009_inventory_admin.sql","0010_notifications_support.sql","0011_payment_ledger_foundation.sql",
 ]) read(`supabase/migrations/${migration}`);
 
 const config = read("supabase-config.js");
