@@ -27,7 +27,7 @@ jobs:
       - name: Prepare website
         run: |
           mkdir -p _site/admin
-          cp index.html styles.css app.js *.js *.css _site/
+          cp *.html *.css *.js _site/
           cp -R admin/. _site/admin/
       - name: Setup Pages
         uses: actions/configure-pages@v5
