@@ -25,7 +25,7 @@
 | 02 | Supabase project connection and configuration | Connect with project URL and public key; keep secrets out of the client. |
 | 03 | Core database schema and migrations | Apply and verify profiles, categories, products, addresses, carts, wishlists and orders. |
 | 04 | Database security and role policies | Verify RLS, customer ownership, public reads and trusted admin-role assignment. |
-| 05 | Dynamic category catalogue | Runtime database categories and protected admin CRUD/reordering. |
+| 05 | Dynamic category catalogue | Runtime database categories and protected admin CRUD/reordering. Implementation committed; live validation pending credentials. |
 | 06 | Dynamic product catalogue | Runtime products and protected admin create/edit/publish/archive workflows. |
 | 07 | Product media and storage | Secure uploads, storage policies and image ordering. |
 | 08 | Catalogue browsing and discovery | Database-backed search, filters, sorting, pagination and UI states. |
@@ -53,8 +53,9 @@ A phase is complete only when implementation, relevant validation, security/auth
 - **Phase 01: Complete.** Read-only architecture audit is recorded in `docs/PHASE_01_PROJECT_AUDIT.md`.
 - **Phase 02: Blocked for live connection.** The GreenCart Supabase project URL and public publishable/anon key have not been supplied. No live project is connected.
 - **Phase 03/04: Repository groundwork prepared, not live-verified.** Core schema and RLS are in `0001_initial_schema.sql`; starter records are in `0002_seed_initial_catalogue.sql`. Merchandising/inventory groundwork is in `0003_merchandising_inventory.sql`. These migrations have not been applied to a live database.
-- **Dynamic storefront: Not yet implemented.** `app.js` still contains twelve demo product records; `index.html` still hard-codes five category tiles and category options. These must be replaced with database-backed rendering before the dynamic catalogue phases are complete.
-- **Runtime configuration issue recorded.** The existing app is a classic-script vanilla JS app; the Vite `import.meta.env` example is not directly compatible. Resolve this before adding Supabase browser calls, without unnecessarily changing the architecture.
+- **Phase 05 implementation: Ready for live validation.** Storefront category tiles, filter chips and dropdown now load active rows from Supabase when configured; `admin/categories.html` provides protected category CRUD/reordering/archive. See `docs/PHASE_05_DYNAMIC_CATEGORIES.md`. No live auth/RLS/browser tests were possible without project credentials.
+- **Dynamic products: Not yet implemented.** `app.js` still contains twelve demo product records; product cards and filters remain on the demo catalogue until Phase 06.
+- **Runtime configuration approach added.** The classic-script storefront now loads Supabase JS v2 and reads the public URL/key from `supabase-config.js`; the Vite-only example remains reference material and is not loaded by the storefront.
 - **Payment gateway: Not started by design.** Reserved for Phase 21.
 - **Courier API: Pending provider choice and credentials.**
 
