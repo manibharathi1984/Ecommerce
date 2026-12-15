@@ -8,7 +8,7 @@
  const $=id=>document.getElementById(id);
  const escape=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  let mode="login";
- function show(html){if(typeof window.showModal==="function")window.showModal(html);else{$("modalContent").innerHTML=html;$("modalBackdrop").classList.add("show");}}
+ function show(html){if(typeof window.showModal==="function")window.showModal(html,"account");else{$("modalContent").innerHTML=html;$("modalBackdrop").classList.add("show");}}
  function renderAuth(){
   const title=mode==="login"?"Welcome back":mode==="signup"?"Create your account":mode==="recover"?"Reset your password":"Set a new password";
   let fields="";
