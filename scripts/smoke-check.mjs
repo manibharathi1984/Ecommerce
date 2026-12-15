@@ -61,7 +61,7 @@ for (const migration of [
 
 const config = read("supabase-config.js");
 check(!/service[_-]?role\s*:\s*["'][^"']{12,}/i.test(config), "No populated service-role key in browser config");
-check(/url:\s*["']["']/.test(config) && /publishableKey:\s*["']["']/.test(config), "Public Supabase config remains an empty template");
+check(/url:\s*"https:\/\/[a-z0-9-]+\.supabase\.co"/.test(config) && /publishableKey:\s*"sb_publishable_[^"]+"/.test(config), "Public Supabase project URL and publishable key are configured");
 check(!/razorpay|payu|cashfree|stripe/i.test(storefront), "No payment gateway is activated in the storefront");
 
 console.log(`GreenCart static checks: ${checked.length} passed, ${failures.length} failed.`);
