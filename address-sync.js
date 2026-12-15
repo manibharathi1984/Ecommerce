@@ -36,11 +36,15 @@
   if(userId===next||busy)return;
   const token=++generation;userId=next;busy=true;
   try{
-   const guest=window.GreenCartGetAddresses().filter(a=>!a.id);
-   if(guest.length){
-    const rows=guest.filter(a=>/^[0-9]{6}$/.test(String(a.pin||""))&&/^[0-9]{10}$/.test(String(a.phone||""))).map(a=>toRow(a,next));
-    if(rows.length){const {error}=await client.from("addresses").insert(rows);if(error)throw error;}
-   }
+   const {data:existing,error:existingError}=await client.from("addresses").select("recipient_name,phone,address_line,city,state,postal_code,is_default").eq("user_id",next);
+   if(existingError)throw existingError;
+   const signature=a=>[a.recipient_name,a.phone,a.address_line,a.city,a.state,a.postal_code].map(v=>String(v||"").trim().toLowerCase()).join("|");
+   const known=new Set((existing||[]).map(signature));
+   const guest=window.GreenCartGetAddresses().filter(a=>!a.id&&/^[0-9]{6}$/.test(String(a.pin||""))&&/^[0-9]{10}$/.test(String(a.phone||"")));
+   let hasDefault=(existing||[]).some(a=>a.is_default);
+   const rows=[];
+   for(const a of guest){const row=toRow(a,next);if(known.has(signature(row)))continue;row.is_default=!hasDefault&&Boolean(a.is_default);if(row.is_default)hasDefault=true;rows.push(row);}
+   if(rows.length){const {error}=await client.from("addresses").insert(rows);if(error)throw error;}
    if(token===generation)await load();
   }catch(error){console.error("GreenCart address restore:",error);}
   finally{busy=false;}
