@@ -34,7 +34,7 @@
 | 11 | Persistent shopping cart | Per-customer cart persistence and session restore implemented; live validation pending credentials. |
 | 12 | Wishlist | Per-customer wishlist persistence and session restore implemented; live validation pending credentials. |
 | 13 | Address book and Indian PIN validation | Per-customer address CRUD, default address and six-digit PIN validation implemented; live validation pending credentials. |
-| 14 | Delivery serviceability and charge rules | PIN serviceability, delivery charges and estimates. |
+| 14 | Delivery serviceability and charge rules | PIN rules, fees, minimum order and indicative ETA lookup implemented; live validation pending configuration. |
 | 15 | Secure checkout and order creation | Trusted price/stock validation and pending-payment order creation; no gateway. |
 | 16 | Customer order experience | Order history, details, cancellation rules and status. |
 | 17 | Admin dashboard and operations | Protected admin overview and customer/order/catalogue workflows. |
@@ -63,6 +63,7 @@ A phase is complete only when implementation, relevant validation, security/auth
 - **Phase 11 implementation: Ready for live validation.** Authenticated cart restore/merge/sync and sign-out isolation are implemented. See `docs/PHASE_11_PERSISTENT_CART.md`.
 - **Phase 12 implementation: Ready for live validation.** Authenticated wishlist restore/merge/sync and sign-out isolation are implemented. See `docs/PHASE_12_PERSISTENT_WISHLIST.md`.
 - **Phase 13 implementation: Ready for live validation.** Authenticated address CRUD, default selection, guest import and sign-out isolation are implemented. See `docs/PHASE_13_CUSTOMER_ADDRESSES.md`.
+- **Phase 14 implementation: Ready for live validation.** Admin-managed PIN delivery zones, indicative fee/minimum-order/ETA and checkout lookup are implemented. See `docs/PHASE_14_DELIVERY_SERVICEABILITY.md`. This is not a courier API quote or booking.
 - **Payment gateway: Not started by design.** Reserved for Phase 21.
 - **Courier API: Pending provider choice and credentials.**
 
