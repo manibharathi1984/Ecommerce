@@ -46,6 +46,15 @@
 | 20 | Notifications, support, and release validation | Add appropriate order notifications/support entry points; run end-to-end, security, accessibility, and performance checks. |
 | 21 | Payment gateway (final phase) | Select and integrate the approved India-supported gateway; verify success, failure, pending, webhook, refund, and reconciliation flows. |
 
+## Execution mode
+
+- The project owner has authorized continuous execution across all 21 phases; do not request a separate continue/approval after each phase.
+- Work sequentially on the working branch, completing and validating each phase before moving to the next whenever its dependencies are available.
+- Do not pause for routine progress confirmations. Maintain phase status and evidence in this roadmap and phase reports.
+- If a phase requires owner-only credentials, provider selection, account access, legal/business decisions, or a real-world verification that is unavailable, record the exact blocker, continue with independent work that does not depend on it, and return to the blocked integration when the input becomes available.
+- Never fabricate credentials, provider accounts, test results, production readiness, or successful external transactions.
+- Do not merge into `main`, publish/deploy, spend money, or activate live payment processing without the required explicit authorization.
+
 ## Phase completion checklist
 
 A phase is complete only when:
@@ -57,10 +66,12 @@ A phase is complete only when:
 5. The change is committed to the working branch and summarized with changed files and test evidence.
 6. Any external dependency or owner action still pending is clearly identified.
 
-## Current status (as of roadmap creation)
+## Current status (latest execution checkpoint)
 
 - Phase 01: **Complete** — read-only storefront architecture audit recorded in `docs/PHASE_01_PROJECT_AUDIT.md`. No application behavior was changed. Live Supabase connection and runtime/browser testing remain pending because no project credentials or deployed environment are available.
 - Phase 02/03 groundwork: A Supabase schema migration, starter catalogue seed, client configuration example, and backend setup notes have been added on the working branch. This is preparatory work only; no Supabase project has been connected and no migration has been applied to a live project.
+- Phase 02 is currently blocked for live connection by the missing Supabase project URL and publishable/anon key. The existing frontend is plain HTML/CSS/JavaScript with no package manager or bundler, so the current Vite-prefixed environment example must be reconciled with the actual runtime before wiring the browser client; do not introduce a build system without a documented need.
+- Continuous execution across all phases is authorized. Routine per-phase approval prompts are not required; owner-only external inputs remain blockers.
 - Dynamic catalogue: Not yet implemented in the storefront. The existing Phase 1 browser UI still contains demo catalogue data and must be refactored.
 - Payment gateway: Not started by design; reserved for Phase 21.
 
