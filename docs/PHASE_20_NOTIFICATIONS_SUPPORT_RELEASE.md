@@ -23,7 +23,7 @@
 ## Validation
 - Syntax compilation passed for customer support, notifications, authentication, order, storefront and admin scripts during implementation.
 - Inline scripts in admin support/dashboard and storefront passed syntax compilation.
-- Static smoke-check script and CI workflow are committed but have not been executed in this environment.
+- GitHub Actions run **#4** completed successfully: job `static-checks` passed, including the `node scripts/smoke-check.mjs` step.
 - Migration 0010 has not been applied to a live database. Notification delivery, support RLS, admin workflows and end-to-end journeys await Supabase credentials.
 
 ## Limitations
