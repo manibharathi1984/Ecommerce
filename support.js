@@ -34,6 +34,7 @@
  let awaitUserId=null;
  async function loadUser(){const {data:{session}}=await client.auth.getSession();awaitUserId=session?.user?.id||null;}
  modal.addEventListener("click",async e=>{
+  if(e.target.closest("#authSupport")){open();return;}
   const openButton=e.target.closest("[data-ticket-open]");if(openButton){await loadUser();detail(openButton.dataset.ticketOpen);return;}
   if(e.target.closest("[data-support-back]")){list();return;}
  });
@@ -42,7 +43,5 @@
   if(e.target.id==="supportReplyForm"){e.preventDefault();const fd=new FormData(e.target),button=e.target.querySelector("button");button.disabled=true;const {error}=await client.rpc("add_support_message",{p_ticket_id:e.target.dataset.ticketId,p_message:String(fd.get("message")).trim()});button.disabled=false;if(error){alert(error.message);return;}await loadUser();await detail(e.target.dataset.ticketId);}
  });
  window.GreenCartSupport={open};
- const supportButton=document.getElementById("authSupport");
- if(supportButton)supportButton.addEventListener("click",open);
  const footerLink=document.getElementById("supportLink");if(footerLink)footerLink.addEventListener("click",e=>{e.preventDefault();open();});
 })();
