@@ -53,3 +53,21 @@ button img,button svg,.actions img,.actions svg{width:1.15em;height:1.15em;max-w
 @media(max-width:1024px){.product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.header{gap:14px}.actions{flex-shrink:0}}
 @media(max-width:760px){.actions button{min-width:38px;min-height:38px}.category span{width:52px;height:52px;min-width:52px;min-height:52px;flex-basis:52px}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gc-cart-item img{width:64px;height:64px}}
 @media(max-width:360px){.header{padding-inline:3%}.brand{font-size:19px}.actions button{min-width:34px;min-height:34px}.product-grid{gap:8px}.gc-cart-item{grid-template-columns:54px minmax(0,1fr);padding:9px}.gc-cart-item img{width:54px;height:54px}}
+
+/* GreenCart hamburger navigation and slide-in side menu */
+.menu-trigger{width:44px;height:44px;min-width:44px!important;min-height:44px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-radius:12px!important;background:#f4e8f0!important;padding:0!important}
+.menu-trigger span{display:block;width:19px;height:2px;border-radius:2px;background:#6b2455;transition:transform .2s,opacity .2s}
+.side-menu{position:fixed;z-index:31;top:0;right:0;width:min(360px,88vw);height:100dvh;background:#fff;box-shadow:-18px 0 55px #34203120;transform:translateX(105%);transition:transform .26s ease;display:flex;flex-direction:column;padding:22px 20px;overflow-y:auto;visibility:hidden}
+.side-menu.open{transform:translateX(0);visibility:visible}
+.side-menu-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:18px;border-bottom:1px solid #f0e5ed}
+.side-menu-head>button{border:0;background:#f4e8f0;color:#6b2455;border-radius:50%;width:38px;height:38px;font-size:25px;cursor:pointer}
+.menu-profile{display:flex;align-items:center;gap:13px;padding:22px 8px;border-bottom:1px solid #f0e5ed}
+.menu-avatar{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;background:#f4e8f0;color:#6b2455;font-size:23px;flex:0 0 48px}
+.menu-profile>div{min-width:0;display:grid;gap:4px}.menu-profile b{font-size:14px;color:#342031;overflow-wrap:anywhere}.menu-profile small{font-size:11px;color:#807080;overflow-wrap:anywhere}
+.side-menu-links{display:grid;gap:5px;padding:14px 0;flex:1}
+.side-menu-links button{width:100%;min-height:52px;display:grid;grid-template-columns:30px minmax(0,1fr) auto 16px;align-items:center;gap:10px;text-align:left;border:0;border-radius:11px;background:transparent;color:#342031;padding:9px 11px;cursor:pointer}
+.side-menu-links button:hover,.side-menu-links button:focus-visible{background:#fbf4f9;outline:none}
+.side-menu-links button>span{font-size:19px;color:#873b70;text-align:center}.side-menu-links button>b{font-size:13px;font-weight:600}.side-menu-links button>em{font-style:normal;font-size:10px;color:#6b2455;background:#f4e8f0;border-radius:20px;padding:3px 8px}.side-menu-links button>i{font-style:normal;font-size:22px;color:#a18b9a}
+.menu-footer{border-top:1px solid #f0e5ed;padding:17px 8px 5px;color:#9b8294;font-size:11px}
+#shade{z-index:30;background:#24152270}
+@media(max-width:760px){.menu-trigger{width:40px;height:40px;min-width:40px!important;min-height:40px!important}.side-menu{padding:18px 16px}.side-menu-links button{min-height:50px}}
