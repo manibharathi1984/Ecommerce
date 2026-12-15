@@ -59,7 +59,7 @@ A phase is complete only when:
 
 ## Current status (as of roadmap creation)
 
-- Phase 01: Initial repository inspection and architecture notes exist; a full baseline audit/checklist still needs to be recorded.
+- Phase 01: **Complete** — read-only storefront architecture audit recorded in `docs/PHASE_01_PROJECT_AUDIT.md`. No application behavior was changed. Live Supabase connection and runtime/browser testing remain pending because no project credentials or deployed environment are available.
 - Phase 02/03 groundwork: A Supabase schema migration, starter catalogue seed, client configuration example, and backend setup notes have been added on the working branch. This is preparatory work only; no Supabase project has been connected and no migration has been applied to a live project.
 - Dynamic catalogue: Not yet implemented in the storefront. The existing Phase 1 browser UI still contains demo catalogue data and must be refactored.
 - Payment gateway: Not started by design; reserved for Phase 21.
