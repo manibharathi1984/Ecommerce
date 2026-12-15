@@ -70,7 +70,7 @@ A phase is complete only when implementation, relevant validation, security/auth
 - **Phase 18 implementation: Ready for live validation.** Audited stock adjustments, promotion/coupon administration and transactional promotion/coupon discount calculation are implemented. See `docs/PHASE_18_INVENTORY_PROMOTIONS.md`. Migration 0009 and checkout migration updates have not been applied to a live database.
 - **Phase 19 content implementation: Ready for live validation.** Database-managed banners and homepage sections are implemented. See `docs/PHASE_19_STOREFRONT_COURIER.md`.
 - **Courier integration: Blocked.** Owner must select a third-party courier provider and provide its API credentials/webhook configuration before real bookings or tracking can be implemented.
-- **Phase 20 implementation: Ready for staging validation.** In-app notifications, customer/admin support workflows, static smoke checks and release validation plan are committed. See `docs/PHASE_20_NOTIFICATIONS_SUPPORT_RELEASE.md`. Migration 0010 and CI have not yet been run against a live/staging environment.
+- **Phase 20 implementation: Ready for staging validation.** In-app notifications, customer/admin support workflows, static smoke checks and release validation plan are committed. See `docs/PHASE_20_NOTIFICATIONS_SUPPORT_RELEASE.md`. Migration 0010 has not been applied to a live database; GitHub Actions static checks passed on run #4.
 - **Payment gateway: Not started by design.** Reserved for Phase 21.
 - **Courier API: Pending provider choice and credentials.**
 
