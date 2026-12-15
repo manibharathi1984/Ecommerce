@@ -53,7 +53,7 @@
   show('<span class="eyebrow">MY GREENCART</span><h2>Account settings</h2><p class="muted">'+escape(user.email||"")+'</p><form id="profileForm" class="form-grid"><label>Full name<input name="full_name" required minlength="2" maxlength="100" value="'+escape(profile.full_name||"")+'"></label><label>Phone number<input name="phone" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" value="'+escape(profile.phone||"")+'" placeholder="10-digit mobile number"></label><button class="primary" type="submit">Save profile</button></form><p id="profileMessage" class="muted" role="status"></p><div class="account-actions"><button class="secondary" id="authSignOut">Sign out</button></div>');
   $("profileForm").addEventListener("submit",async e=>{
    e.preventDefault();const fd=new FormData(e.target),full_name=String(fd.get("full_name")||"").trim(),phone=String(fd.get("phone")||"").trim();
-   if(phone&&!/^\\d{10}$/.test(phone)){$("profileMessage").textContent="Enter a valid 10-digit phone number.";return;}
+   if(phone&&!/^\d{10}$/.test(phone)){$("profileMessage").textContent="Enter a valid 10-digit phone number.";return;}
    const button=e.target.querySelector("button[type=submit]");button.disabled=true;
    const {error}=await client.from("profiles").update({full_name,phone:phone||null}).eq("id",user.id);
    button.disabled=false;$("profileMessage").textContent=error?("Could not save profile: "+error.message):"Profile updated successfully.";
