@@ -1,53 +1,69 @@
-# GreenCart — Backend Foundation
+# GreenCart — Supabase Backend
 
-GreenCart uses Supabase Auth and PostgreSQL as the shared source of truth. The browser uses only the public publishable/anon key; privileged operations belong in trusted server-side functions.
+Supabase Auth and PostgreSQL are the source of truth for connected GreenCart workflows. Browser code uses only the public publishable/anon key. Admin and transactional operations are protected by RLS and database functions.
 
 ## Stack
-- Supabase Auth for customer identity and sessions
-- Supabase PostgreSQL for catalogue, customer data, carts, wishlists and orders
-- Row Level Security (RLS) for customer ownership and admin authorization
-- INR values stored as integer paise
+- Supabase Auth: customer sessions, email/password and password recovery
+- Supabase PostgreSQL: catalogue, profiles, addresses, cart, wishlist, orders, inventory, delivery rules and support
+- Row Level Security: customer ownership and admin access
+- Supabase Edge Functions: authenticated order placement
+- INR money values: integer paise
 
 ## Migrations
-Apply in order with the Supabase CLI after linking the GreenCart project:
 
-1. `supabase/migrations/0001_initial_schema.sql` — profiles, addresses, categories, products, carts, wishlists, orders, order items, triggers and base RLS.
-2. `supabase/migrations/0002_seed_initial_catalogue.sql` — five starter categories and twelve starter products. This is editable starter data, not a production hard-coded catalogue.
-3. `supabase/migrations/0003_merchandising_inventory.sql` — database-managed banners, homepage sections, promotions, coupon definitions and an append-only stock movement ledger.
-4. `supabase/migrations/0004_product_media_storage.sql` — public-read product image bucket with admin-only object writes.
+Apply in numeric order:
+
+1. `0001_initial_schema.sql` — profiles, addresses, categories, products, carts, wishlists, orders, order items, triggers and base RLS.
+2. `0002_seed_initial_catalogue.sql` — editable starter categories and products.
+3. `0003_merchandising_inventory.sql` — banners, homepage sections, promotions, coupons and stock movement ledger.
+4. `0004_product_media_storage.sql` — product image Storage bucket and policies.
+5. `0005_delivery_zones.sql` — merchant-managed PIN coverage, delivery fee, minimum order and ETA.
+6. `0006_secure_checkout.sql` — transactional order creation, stock deduction, promotions/coupons and pending-payment order.
+7. `0007_customer_order_cancellation.sql` — eligible customer cancellation and stock/coupon restoration.
+8. `0008_admin_order_operations.sql` — guarded admin order status transitions.
+9. `0009_inventory_admin.sql` — atomic audited stock adjustments.
+10. `0010_notifications_support.sql` — in-app notifications and customer support tickets/messages.
 
 Commands:
+
 ```sh
 supabase login
 supabase link --project-ref YOUR_PROJECT_REF
 supabase db push
+supabase functions deploy create-order
 ```
 
-No migration has yet been applied to a live Supabase project. The project URL and public publishable/anon key are still required to connect the storefront. Never put the service-role key in browser code or commit it.
+No migration or Edge Function has yet been deployed to a live Supabase project. Configure the Project URL and public publishable/anon key in the root `supabase-config.js`. Never place a service-role key in browser code.
 
-## Database model
-- `profiles`: customer profile linked to `auth.users`; role changes are protected.
-- `addresses`: multiple customer delivery addresses with six-digit Indian PIN validation.
-- `categories`, `products`: dynamic catalogue and current stock.
-- `store_banners`, `home_sections`: admin-managed storefront content.
-- `promotions`, `coupons`: promotion definitions; coupon validation/redemption must be trusted-server-side.
-- `stock_movements`: admin-readable inventory adjustment ledger.
-- `cart_items`, `wishlist_items`: customer-specific shopping state.
+## Main data model
+- `profiles`: Auth-linked profile; role is database-controlled.
+- `addresses`: customer-owned delivery addresses with six-digit Indian PIN.
+- `categories`, `products`: dynamic catalogue, pricing and stock.
+- `cart_items`, `wishlist_items`: customer-owned persistent shopping state.
 - `orders`, `order_items`: order records and immutable item snapshots.
+- `delivery_zones`: merchant-configured PIN coverage and delivery estimates.
+- `promotions`, `coupons`: active date-window discounts and usage limits.
+- `stock_movements`: append-only inventory adjustment ledger.
+- `store_banners`, `home_sections`: admin-managed storefront content.
+- `notifications`: private in-app customer notifications.
+- `support_tickets`, `support_messages`: customer/admin support conversations.
 
 ## Security rules
-- Public users can read only active catalogue/content rows where applicable.
-- Only authorized admins can create or modify catalogue, banners, homepage sections, promotions, coupons and stock ledger entries.
-- Customer data is scoped to the authenticated owner.
-- Coupon rows are not publicly enumerable. A trusted checkout function must validate and redeem coupons.
-- A trusted checkout function must re-read current product prices and stock, validate delivery serviceability, calculate totals and create orders transactionally.
-- Do not accept client-submitted totals or stock as authoritative.
-- Do not expose a Supabase service-role key in the website.
-- The Phase 1 LocalStorage demo is not production authentication or shared storage.
+- Public users read only active catalogue/content and active delivery rules.
+- Customer rows are scoped to `auth.uid()`; admins use the database-controlled `public.is_admin()` helper.
+- Customer signup never grants admin role.
+- Order creation derives the user from the JWT and re-reads product prices, stock, coupons, promotions and delivery rules inside a transaction.
+- Client-supplied prices, stock, delivery fees and totals are not authoritative.
+- Stock changes are performed through admin RPCs and recorded in the stock ledger.
+- Coupon records are not publicly enumerable; redemption is transactional.
+- Payment status starts as `pending`. No payment gateway is active.
+- Delivery-zone lookup is a merchant estimate, not a third-party courier rate or booking.
+- Do not expose a service-role key in website assets.
 
-## Current integration blocker
-The current storefront is plain HTML/CSS/JavaScript and has no package manager or bundler. The example client file using `import.meta.env` is bundler-specific and must not be loaded directly by the existing classic-script page. Before wiring the browser client, use a configuration approach compatible with the existing runtime and supply the Supabase project URL plus public publishable/anon key. No credentials are committed.
-
-## Payment and delivery
-- Payment gateway integration is intentionally deferred to Phase 21, the final phase.
-- Third-party courier integration remains pending provider selection and API credentials.
+## Owner dependencies
+- Supabase Project URL and public publishable/anon key.
+- Supabase Auth email/password and redirect configuration.
+- First admin role must be assigned through a trusted owner-controlled process.
+- Merchant PIN coverage and delivery rule data.
+- Courier provider selection and credentials before real courier integration.
+- Payment provider selection and credentials only in Phase 21.
