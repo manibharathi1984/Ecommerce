@@ -45,6 +45,7 @@ $("modalContent").addEventListener("submit",e=>{e.preventDefault();if(e.target.i
 $("modalContent").addEventListener("submit",e=>{if(e.target.id==="accountForm"||e.target.id==="addressForm"||e.target.id==="checkoutForm")return});
 persist();render();
 window.GreenCartSetProducts = function(next){ products=next.map(p=>({...p,id:String(p.id)})); cart=cart.map(x=>({...x,id:String(x.id)})); wish=wish.map(String); persist(); render(); };
+window.GreenCartAddProducts=function(next){const map=new Map(products.map(p=>[String(p.id),p]));(next||[]).forEach(p=>map.set(String(p.id),{...p,id:String(p.id)}));products=[...map.values()];};
 window.GreenCartSetCart = function(next){cart=(next||[]).map(x=>({id:String(x.id),qty:Math.max(1,Math.min(99,Number(x.qty)||1))}));persist();cartViewIfOpen();};
 window.GreenCartGetCart = function(){return cart.map(x=>({...x}));};
 window.GreenCartSetWishlist = function(next){wish=[...new Set((next||[]).map(String))];persist();render();};
