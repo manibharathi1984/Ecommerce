@@ -1,0 +1,28 @@
+name: GreenCart Website CI
+
+on:
+  push:
+    branches:
+      - main
+      - phase-2/supabase-backend
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  static-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run static smoke checks
+        run: node scripts/smoke-check.mjs
+      - name: Run accessibility smoke checks
+        run: node scripts/accessibility-smoke-check.mjs
