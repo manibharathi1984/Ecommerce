@@ -41,7 +41,7 @@
 | 18 | Inventory, pricing and promotions | Audited stock adjustments, low-stock view, product pricing, promotion/coupon admin and checkout discounts implemented; live validation pending credentials. |
 | 19 | Storefront content and third-party courier | Admin-managed banners/home sections implemented; courier provider integration blocked pending provider selection and credentials. |
 | 20 | Notifications, support and release validation | In-app notifications, support ticket workflows, static smoke checks, CI workflow and release test plan implemented; live validation pending credentials. |
-| 21 | Payment gateway (final phase) | Integrate the approved India-supported gateway and validate webhooks, refunds and reconciliation. |
+| 21 | Payment gateway (final phase) | Provider-neutral payment ledger foundation committed; gateway API/webhook integration waits for owner provider selection and sandbox credentials. |
 
 ## Execution mode and blockers
 Continuous phase-by-phase execution is authorized. If an owner-only credential, provider choice, account access or real-world verification is missing, record the exact blocker and continue independent work without fabricating test results or external integrations. Return to the blocked dependency when supplied.
@@ -71,7 +71,7 @@ A phase is complete only when implementation, relevant validation, security/auth
 - **Phase 19 content implementation: Ready for live validation.** Database-managed banners and homepage sections are implemented. See `docs/PHASE_19_STOREFRONT_COURIER.md`.
 - **Courier integration: Blocked.** Owner must select a third-party courier provider and provide its API credentials/webhook configuration before real bookings or tracking can be implemented.
 - **Phase 20 implementation: Ready for staging validation.** In-app order/support notifications, customer/admin support workflows, static smoke checks and release validation plan are committed. See `docs/PHASE_20_NOTIFICATIONS_SUPPORT_RELEASE.md`. Migration 0010 has not been applied to a live database; GitHub Actions static checks passed on run #4; duplicate CI workflow removed so only `website-ci.yml` remains.
-- **Payment gateway: Not started by design.** Reserved for Phase 21.
+- **Phase 21 groundwork: Complete; provider integration blocked.** Payment-attempt and webhook-event ledgers with idempotency and read-only RLS are committed in migration `0011_payment_ledger_foundation.sql`. No payment gateway is active. See `docs/PHASE_21_PAYMENT_GATEWAY.md`.
 - **Courier API: Pending provider choice and credentials.**
 
 ## Owner inputs required when reached
