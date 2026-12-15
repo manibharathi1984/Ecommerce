@@ -47,10 +47,19 @@
   }catch(error){message(error.message||"Authentication failed. Please try again.",true);}
   finally{if(button.isConnected)button.disabled=false;}
  }
- function showAccount(user){
-  const email=escape(user?.email||"Customer");
-  show('<span class="eyebrow">MY GREENCART</span><h2>Welcome</h2><p>'+email+'</p><p class="muted">You are signed in. Your account data is managed securely through GreenCart.</p><div class="account-actions"><button class="secondary" id="authSignOut">Sign out</button></div>');
-  $("authSignOut").addEventListener("click",async()=>{const {error}=await client.auth.signOut();if(error){show('<p class="error-text">'+escape(error.message)+'</p>');return;}mode="login";renderAuth();});
+ async function showAccount(user){
+  const {data:profile,error}=await client.from("profiles").select("full_name,phone").eq("id",user.id).single();
+  if(error){show('<p class="error-text">Could not load your profile: '+escape(error.message)+'</p>');return;}
+  show('<span class="eyebrow">MY GREENCART</span><h2>Account settings</h2><p class="muted">'+escape(user.email||"")+'</p><form id="profileForm" class="form-grid"><label>Full name<input name="full_name" required minlength="2" maxlength="100" value="'+escape(profile.full_name||"")+'"></label><label>Phone number<input name="phone" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" value="'+escape(profile.phone||"")+'" placeholder="10-digit mobile number"></label><button class="primary" type="submit">Save profile</button></form><p id="profileMessage" class="muted" role="status"></p><div class="account-actions"><button class="secondary" id="authSignOut">Sign out</button></div>');
+  $("profileForm").addEventListener("submit",async e=>{
+   e.preventDefault();const fd=new FormData(e.target),full_name=String(fd.get("full_name")||"").trim(),phone=String(fd.get("phone")||"").trim();
+   if(phone&&!/^\\d{10}$/.test(phone)){$("profileMessage").textContent="Enter a valid 10-digit phone number.";return;}
+   const button=e.target.querySelector("button[type=submit]");button.disabled=true;
+   const {error}=await client.from("profiles").update({full_name,phone:phone||null}).eq("id",user.id);
+   button.disabled=false;$("profileMessage").textContent=error?("Could not save profile: "+error.message):"Profile updated successfully.";
+   $("profileMessage").className=error?"error-text":"success-text";
+  });
+  $("authSignOut").addEventListener("click",async()=>{const {error}=await client.auth.signOut();if(error){$("profileMessage").textContent=error.message;return;}mode="login";renderAuth();});
  }
  async function openAccount(){
   const {data:{session},error}=await client.auth.getSession();
