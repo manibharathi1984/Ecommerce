@@ -1,15 +1,15 @@
 /* GreenCart in-app notifications — Phase 20. */
 (() => {
  const client=window.GreenCartAuth?.client;
- const button=document.getElementById("notificationsBtn"),count=document.getElementById("notificationsCount"),modal=document.getElementById("modalContent");
- if(!button||!modal)return;
+ const button=document.getElementById("notificationsBtn"),count=document.getElementById("notificationsCount")||document.getElementById("menuNotificationCount"),modal=document.getElementById("modalContent");
+ if(!modal)return;
  const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
  async function refresh(){
-  if(!client){count.textContent="0";return;}
-  const {data:{session}}=await client.auth.getSession();if(!session){count.textContent="0";return;}
+  if(!client){if(count)count.textContent="0";return;}
+  const {data:{session}}=await client.auth.getSession();if(!session){if(count)count.textContent="0";return;}
   const {count:unread,error}=await client.from("notifications").select("id",{count:"exact",head:true}).is("read_at",null);
   if(error){console.warn("GreenCart notifications:",error.message);return;}
-  count.textContent=String(unread||0);
+  if(count)count.textContent=String(unread||0);
  }
  async function open(){
   if(!client){window.GreenCartAuth?.open();return;}
@@ -34,7 +34,7 @@
   const {error}=await client.rpc("mark_notification_read",{p_notification_id:one?one.dataset.markNotification:null});
   if(error){window.GreenCartToast?.(error.message);return;}await open();await refresh();
  });
- button.addEventListener("click",open);
+ button?.addEventListener("click",open);
  client?.auth.onAuthStateChange(()=>setTimeout(refresh,0));
  refresh();
  window.GreenCartNotifications={open,refresh};
